@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasaporte Windows</title>
+<style>
+:root{--bg:#0f1226;--card:#1b1f3b;--ink:#eef0ff;--mut:#9aa0cc;--acc:#4cc9f0;--acc2:#f72585;--ok:#38d996;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#22275a,var(--bg) 60%);color:var(--ink);min-height:100vh}
+header{padding:20px 16px 8px;text-align:center}
+h1{margin:0;font-size:2rem;letter-spacing:.5px}
+.sub{color:var(--mut)}
+.bar{max-width:760px;margin:12px auto;background:#0b0d20;border-radius:99px;height:14px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .8s}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px}
+.pill{background:var(--card);padding:8px 14px;border-radius:99px}
+.pill b{color:var(--gold)}
+main{max-width:760px;margin:0 auto;padding:8px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.sello{aspect-ratio:1;border-radius:50%;background:var(--card);border:2px dashed #3a4080;display:grid;place-items:center;font-weight:700;cursor:pointer;position:relative;transition:transform .2s}
+.sello:hover{transform:scale(1.06)}
+.sello.done{border:3px solid var(--ok);background:#12382e;color:var(--ok)}
+.sello.done::after{content:"✔";position:absolute;bottom:-4px;right:-2px;font-size:1.1rem}
+.sello.lock{opacity:.35;cursor:not-allowed}
+.sello.cur{border-color:var(--acc);box-shadow:0 0 14px var(--acc)}
+.card{background:var(--card);border-radius:18px;padding:20px;margin-top:12px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 4px}
+.tag{color:var(--acc);font-size:.85rem;text-transform:uppercase;letter-spacing:1px}
+kbd{background:#0b0d20;border:1px solid #4a52a0;border-bottom-width:3px;border-radius:7px;padding:2px 8px;font-family:Consolas,monospace;color:var(--gold);white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td{padding:7px 4px;border-bottom:1px solid #2c3162;vertical-align:top}
+td:first-child{width:46%}
+.reto{background:#241a3d;border-left:5px solid var(--acc2);border-radius:10px;padding:12px 14px;margin:14px 0}
+.tip{background:#13302b;border-left:5px solid var(--ok);border-radius:10px;padding:10px 14px;margin:10px 0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;font-weight:700}
+.go{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-size:1.05rem}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.check{display:flex;gap:8px;align-items:center;margin:6px 0}
+.check input{width:20px;height:20px}
+#stamp{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9;pointer-events:none}
+#stamp div{font-size:7rem;border:10px solid var(--ok);color:var(--ok);border-radius:50%;width:260px;height:260px;display:grid;place-items:center;transform:rotate(-14deg);animation:st .9s ease-out forwards;background:#0b2a22}
+@keyframes st{0%{transform:scale(4) rotate(-40deg);opacity:0}60%{transform:scale(.9) rotate(-14deg);opacity:1}100%{transform:scale(1) rotate(-14deg);opacity:1}}
+.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card);padding:10px 18px;border-radius:99px;display:none;z-index:10}
+.pts{position:fixed;top:40%;left:50%;font-size:2.6rem;font-weight:800;color:var(--gold);z-index:11;display:none;animation:up 1.3s forwards}
+@keyframes up{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-120px);opacity:0}}
+#rgmodal{position:fixed;inset:0;display:none;place-items:center;background:#000b;z-index:20;padding:12px}
+#rgbox{max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.rg{display:grid;grid-template-columns:28px 32px 1fr auto;gap:6px;align-items:center;padding:9px 10px;margin:6px 0;border-radius:10px;background:#12152e;opacity:.6}
+.rg.ok{opacity:1;background:#12382e}
+.rg.cur{border:2px solid var(--gold);opacity:1}
+.rgm{color:var(--mut);font-size:.85rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tab{background:#2b3070;color:var(--ink);padding:8px 12px;border-radius:10px;font-size:.95rem}
+.tab.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.tab.lock{opacity:.4;cursor:not-allowed}
+.aviso{background:#3a2d12;border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin:14px 0}
+#pz{width:100%;height:auto;border-radius:12px;display:block;margin-top:10px}
+#pz .eye{animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{opacity:1}97%{opacity:.15}}
+#pz.completo #robot{animation:flota 1.6s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-10px)}}
+#pzinfo{margin-top:8px;color:var(--mut)}
+.foot{color:var(--mut);font-size:.85rem;text-align:center;margin-top:30px}
+#welcome input{font:inherit;padding:12px;border-radius:12px;border:2px solid #3a4080;background:#0b0d20;color:var(--ink);width:100%;max-width:300px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛂 Pasaporte Windows</h1>
+  <div class="sub" id="hello">60 días · 60 trucos · 1 compu dominada</div>
+  <div class="stats">
+    <div class="pill">Sellos <b id="nSellos">0</b>/60</div>
+    <div class="pill">Puntos <b id="nPts">0</b></div>
+    <div class="pill">Racha <b id="nRacha">0</b> 🔥</div>
+    <div class="pill" id="rango" onclick="verRangos()" style="cursor:pointer" title="Ver todos los rangos">Rango: Novato</div>
+  </div>
+  <div class="bar"><i id="barra"></i></div>
+</header>
+<main>
+  <div class="card" id="welcome" style="display:none">
+    <h2>¡Bienvenido, agente!</h2>
+    <p>Tu misión: en 60 días vas a dominar Windows 11. ¿Cómo te llamás?</p>
+    <input id="nombre" placeholder="Tu nombre" value="Joaco">
+    <p><button class="go" onclick="empezar()">Empezar la misión</button></p>
+  </div>
+  <div id="app" style="display:none">
+    <div id="bloques" class="tabs"></div>
+    <div class="tag" id="tagBloque"></div>
+    <div class="grid" id="grid"></div>
+    <div id="detalle"></div>
+    <div class="card" id="puzzle">
+      <div class="tag">🤖 Robot misterioso</div>
+      <div>Cada sello revela una pieza. Cuando completes los 60 días, aparece entero.</div>
+      <svg id="pz" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f7a"/><stop offset="1" stop-color="#0f1226"/></linearGradient></defs>
+        <rect width="600" height="360" fill="url(#bg)"/>
+        <g fill="#fff" opacity=".7"><circle cx="60" cy="40" r="2"/><circle cx="130" cy="90" r="1.5"/><circle cx="520" cy="50" r="2"/><circle cx="470" cy="120" r="1.5"/><circle cx="90" cy="250" r="1.5"/><circle cx="540" cy="260" r="2"/><circle cx="560" cy="170" r="1.5"/><circle cx="40" cy="150" r="2"/></g>
+        <g id="robot">
+          <line x1="300" y1="40" x2="300" y2="72" stroke="#9fb2ff" stroke-width="6"/>
+          <circle cx="300" cy="34" r="9" fill="#f72585"/>
+          <path d="M222 112 Q300 18 378 112" stroke="#f72585" stroke-width="8" fill="none"/>
+          <rect x="230" y="70" width="140" height="100" rx="22" fill="#cfd8ff"/>
+          <rect x="212" y="102" width="24" height="46" rx="9" fill="#f72585"/>
+          <rect x="364" y="102" width="24" height="46" rx="9" fill="#f72585"/>
+          <path d="M218 144 Q222 176 254 172" stroke="#f72585" stroke-width="5" fill="none"/>
+          <circle cx="256" cy="172" r="6" fill="#ffd166"/>
+          <rect x="248" y="92" width="104" height="44" rx="14" fill="#0b0d20"/>
+          <rect class="eye" x="262" y="104" width="28" height="20" rx="6" fill="#4cc9f0"/>
+          <rect class="eye" x="310" y="104" width="28" height="20" rx="6" fill="#4cc9f0"/>
+          <rect x="274" y="148" width="52" height="8" rx="4" fill="#7b84c9"/>
+          <rect x="280" y="170" width="40" height="18" fill="#7b84c9"/>
+          <rect x="225" y="186" width="150" height="110" rx="18" fill="#4cc9f0"/>
+          <rect x="250" y="202" width="100" height="58" rx="10" fill="#0b0d20"/>
+          <rect x="262" y="224" width="30" height="8" rx="2" fill="#9fb2ff"/>
+          <rect x="273" y="213" width="8" height="30" rx="2" fill="#9fb2ff"/>
+          <circle cx="318" cy="216" r="7" fill="#f72585"/><circle cx="336" cy="230" r="7" fill="#38d996"/>
+          <circle cx="318" cy="244" r="7" fill="#ffd166"/><circle cx="300" cy="230" r="7" fill="#4cc9f0" opacity="0"/>
+          <rect x="289" y="271" width="10" height="10" fill="#ffd166"/><rect x="301" y="271" width="10" height="10" fill="#ffd166"/>
+          <rect x="289" y="283" width="10" height="10" fill="#ffd166"/><rect x="301" y="283" width="10" height="10" fill="#ffd166"/>
+          <rect x="180" y="196" width="38" height="86" rx="17" fill="#9fb2ff"/>
+          <rect x="382" y="196" width="38" height="86" rx="17" fill="#9fb2ff"/>
+          <circle cx="199" cy="292" r="17" fill="#f72585"/><circle cx="401" cy="292" r="17" fill="#f72585"/>
+          <rect x="245" y="296" width="42" height="42" rx="10" fill="#9fb2ff"/>
+          <rect x="313" y="296" width="42" height="42" rx="10" fill="#9fb2ff"/>
+          <rect x="232" y="328" width="68" height="24" rx="11" fill="#f72585"/>
+          <rect x="300" y="328" width="68" height="24" rx="11" fill="#f72585"/>
+        </g>
+        <g id="tapas"></g>
+      </svg>
+      <div id="pzinfo"></div>
+    </div>
+  </div>
+  <div class="foot">Un día por vez. Hacé el reto con la compu en la mano, no solo leyendo.</div>
+</main>
+<div id="rgmodal" onclick="if(event.target===this)cerrarRangos()"><div class="card" id="rgbox"></div></div>
+<div id="stamp"><div>✔</div></div>
+<div class="pts" id="ptsfx"></div>
+<div class="msg" id="msg"></div>
+
+<script>
+// ===== CONFIGURACIÓN =====
+// Pegá acá la URL de la aplicación web de Apps Script (termina en /exec).
+// Si queda vacía, el avance se guarda solo en esta compu.
+const SYNC_URL = "https://script.google.com/macros/s/AKfycby7WiubvBe1fW7ldv-LEEf42QgVM1r4HYyV9uuE1InlTNjKgmhr-na0CWu5jDprwa01/exec";
+const KEY = "pasaporte-windows-v1";
+
+// ===== CONTENIDO: BLOQUE 1 =====
+const DIAS = [
+ {t:"Atajos con la tecla Windows", e:"⌨️",
+  intro:"La tecla Windows (la de la banderita) es el control remoto de la compu.",
+  atajos:[["Win + D","Mostrar el escritorio"],["Win + E","Abrir el Explorador de archivos"],["Win + L","Bloquear la compu"],["Win + I","Abrir Configuración"],["Win + A","Panel de ajustes rápidos"],["Win + .","Emojis y símbolos"]],
+  reto:"Sin tocar el mouse: abrí Configuración, abrí el Explorador, mostrá el escritorio y bloqueá la compu. Después desbloqueala.",
+  tip:"Si usás un atajo 3 días seguidos, ya no lo olvidás."},
+ {t:"Snap: ordená ventanas", e:"🧩",
+  intro:"Windows 11 acomoda las ventanas como piezas de un rompecabezas.",
+  atajos:[["Win + ←","Pegar la ventana a la izquierda"],["Win + →","Pegar la ventana a la derecha"],["Win + ↑","Maximizar"],["Win + ↓","Minimizar o achicar"],["Win + Z","Menú de diseños (Snap Layouts)"]],
+  reto:"Abrí 4 ventanas distintas y dejalas en 4 cuartos de pantalla, una en cada esquina.",
+  tip:"Después de pegar una ventana, Windows te ofrece llenar el otro lado con otra."},
+ {t:"Escritorios virtuales", e:"🖥️",
+  intro:"Varias compus dentro de una: una para la tarea y otra para jugar.",
+  atajos:[["Win + Tab","Vista de tareas y escritorios"],["Win + Ctrl + D","Crear un escritorio nuevo"],["Win + Ctrl + ←","Escritorio anterior"],["Win + Ctrl + →","Escritorio siguiente"],["Win + Ctrl + F4","Cerrar el escritorio actual"]],
+  reto:"Creá dos escritorios: «Tarea» y «Juegos». Poné un programa distinto en cada uno y cambiá entre ellos con el teclado.",
+  tip:"Los programas de un escritorio no se mezclan con los del otro. Ayuda a concentrarse."},
+ {t:"Historial del portapapeles", e:"📋",
+  intro:"Ctrl+C guarda solo lo último. Win+V guarda un historial entero.",
+  atajos:[["Ctrl + C","Copiar"],["Ctrl + V","Pegar"],["Win + V","Abrir el historial del portapapeles"],["Ctrl + Shift + V","Pegar sin formato"]],
+  reto:"Activá el historial con Win+V. Copiá 3 frases distintas. Pegá la primera y la segunda. Fijá una con el pin 📌.",
+  tip:"No copies contraseñas: el historial puede guardarlas. Borralo si lo hiciste."},
+ {t:"Capturas y grabación de pantalla", e:"📸",
+  intro:"Sacá fotos y videos de tu pantalla sin instalar nada.",
+  atajos:[["Win + Shift + S","Recortar un pedazo de pantalla"],["Impr Pant","Captura de toda la pantalla"],["Win + Alt + R","Grabar la ventana actual (Game Bar)"],["Win + G","Abrir la Game Bar"]],
+  reto:"Sacá una captura de un pedazo de pantalla, pegala en Paint con Ctrl+V y guardala en el Escritorio. Después grabá 10 segundos de video.",
+  tip:"Las capturas con Win+Shift+S quedan en el portapapeles. Pegalas donde quieras."},
+ {t:"Buscador y PowerToys Run", e:"🔎",
+  intro:"La forma más rápida de abrir algo es escribir su nombre.",
+  atajos:[["Win + S","Buscar en Windows"],["Alt + Espacio","PowerToys Run (después de instalar PowerToys)"]],
+  reto:"Abrí la Calculadora, el Bloc de notas y Configuración escribiendo su nombre. Instalá PowerToys desde Microsoft Store junto con papá.",
+  tip:"PowerToys Run también calcula. Probá escribir =25*4."},
+ {t:"PowerToys: FancyZones", e:"🧱",
+  intro:"Snap con esteroides: diseñás tu propio rompecabezas de ventanas.",
+  atajos:[["Win + Shift + `","Abrir el editor de FancyZones"],["Shift (al arrastrar)","Mostrar las zonas al mover una ventana"]],
+  reto:"Creá un diseño con 3 zonas: una grande al centro y dos chicas a los costados. Poné 3 programas en las zonas.",
+  tip:"Guardá el diseño con tu nombre. Podés tener uno para jugar y otro para estudiar."},
+ {t:"PowerToys: selector de color y extractor de texto", e:"🎨",
+  intro:"Dos herramientas de superpoder que casi nadie conoce.",
+  atajos:[["Win + Shift + C","Selector de color: agarra el color de cualquier punto"],["Win + Shift + T","Extractor de texto: copia el texto de una imagen"]],
+  reto:"Agarrá un color de tu juego favorito y copiá su código. Después extraé el texto de una captura y pegalo en el Bloc de notas.",
+  tip:"El código de color empieza con #. Sirve para diseño y páginas web."},
+ {t:"Atajos del Explorador de archivos", e:"📁",
+  intro:"Moverte entre carpetas rápido, sin mil clics.",
+  atajos:[["Ctrl + Shift + N","Carpeta nueva"],["F2","Cambiar el nombre"],["Alt + Enter","Propiedades"],["Alt + ←","Volver a la carpeta anterior"],["Alt + ↑","Subir una carpeta"],["Ctrl + L","Escribir la ruta"]],
+  reto:"En una carpeta de práctica: creá una carpeta nueva, cambiale el nombre, mirá sus propiedades y volvé atrás. Todo con teclado.",
+  tip:"Para elegir varios archivos, mantené Ctrl y hacé clic. Ctrl + A elige todo."},
+ {t:"Alt+Tab y multitarea", e:"🔀",
+  intro:"Cambiar entre programas como un piloto.",
+  atajos:[["Alt + Tab","Cambiar de ventana"],["Alt + Shift + Tab","Ir hacia atrás"],["Win + Tab","Vista de tareas completa"],["Win + M","Minimizar todo"],["Win + Shift + M","Restaurar todo"]],
+  reto:"MINI-JEFE DEL BLOQUE: en 60 segundos, hacé 5 atajos distintos de estos 10 días. Que papá cronometre.",
+  tip:"Si aprobás el mini-jefe, ganás 150 puntos extra y subís a Explorador."}
+];
+
+// ===== AUDIO: texto que lee la voz del navegador (Edge en Windows 11) =====
+const AUDIOS=[
+"Un atajo es una combinación de teclas que hace algo en un segundo, sin buscar con el mouse. La tecla Windows, la de la banderita, es la base de casi todos. Si la apretás junto con la D, se esconden todas las ventanas y ves el escritorio. Con la E abrís el Explorador de archivos. Con la L bloqueás la compu cuando te vas. Con la I abrís Configuración. Sirven para ahorrar tiempo todos los días. Idea para practicar: la próxima vez que quieras abrir una carpeta, usá Windows más E en vez del mouse. Y cuando termines de jugar, bloqueá la compu con Windows más L. Si lo hacés tres días seguidos, ya no lo olvidás.",
+"Snap es la función que acomoda las ventanas por vos. Imaginate que cada ventana es una pieza de rompecabezas y la pantalla es el tablero. Con la tecla Windows y la flecha izquierda o derecha, la ventana ocupa la mitad de la pantalla. Con la flecha de arriba ocupa todo. Sirve para ver dos cosas a la vez, sin cambiar de ventana todo el tiempo. Ideas: poné un video tutorial de un lado y el programa que estás aprendiendo del otro. O tu tarea a la izquierda y el buscador a la derecha. Probá también Windows más Z, que muestra todos los diseños disponibles.",
+"Un escritorio virtual es como tener otra pantalla de trabajo, pero dentro de la misma compu. Cada escritorio tiene sus propios programas abiertos, y no se mezclan con los del otro. Sirve para ordenar la cabeza. Idea uno: un escritorio para la tarea, con el procesador de texto y el buscador, y otro para jugar, con tus juegos y el chat. Así, cuando estudiás, no ves lo que te distrae. Idea dos: un escritorio para un proyecto largo, que queda armado esperándote al día siguiente. Para crear uno nuevo, usá Windows, Control y D. Para cambiar entre ellos, Windows, Control y las flechas.",
+"El portapapeles es el lugar donde se guarda lo que copiás. Normalmente guarda una sola cosa, y si copiás otra, la anterior se pierde. Con Windows más V, Windows guarda un historial de varias cosas que copiaste, y podés elegir cuál pegar. Sirve para juntar varios datos y pegarlos de a uno, sin ir y volver entre ventanas. Ideas: copiá tres frases de una página para un trabajo y pegalas en orden. O fijá con el pin un texto que repetís mucho, como tu mail. Un cuidado importante: no copies contraseñas, porque el historial las puede guardar. Si lo hiciste, borrá el historial.",
+"Una captura de pantalla es una foto de lo que ves en la compu. Con Windows, Shift y S, la pantalla se oscurece y recortás solo el pedazo que querés. Queda guardado para pegarlo con Control V. Con Windows, Alt y R, grabás un video corto de la ventana. Sirve para mostrar un problema a alguien que te va a ayudar, guardar una información, o compartir una jugada genial. Ideas: sacá una captura de un error y mandásela a papá, en lugar de explicarlo con palabras. O grabá diez segundos de tu mejor momento en un juego. Todo sin instalar nada.",
+"La forma más rápida de abrir cualquier cosa en Windows es escribir su nombre. Apretás la tecla Windows, escribís por ejemplo calculadora, y aparece. Sirve para no andar buscando en menús ni en carpetas. PowerToys es un paquete gratis de Microsoft con herramientas extra. Una se llama PowerToys Run: la abrís con Alt y espacio, y además de abrir programas, hace cuentas y convierte unidades. Ideas: escribí igual, veinticinco por cuatro, y te da el resultado. O buscá un archivo por el nombre sin abrir carpetas. Instalá PowerToys desde la Microsoft Store, con ayuda de papá.",
+"Fancy Zones es una herramienta de PowerToys que te deja dibujar tu propio diseño de ventanas. Es como Snap, pero a medida. Vos decidís cuántas zonas hay y de qué tamaño. Cuando arrastrás una ventana manteniendo apretada la tecla Shift, aparecen las zonas, y la soltás en la que querés. Sirve mucho cuando tenés varias cosas abiertas a la vez. Ideas: un diseño con una zona grande al centro para el programa principal, y dos zonas chicas a los costados, una para el chat y otra para la música. Guardá un diseño para estudiar y otro para jugar.",
+"PowerToys tiene dos superpoderes. El primero es el selector de color: con Windows, Shift y C, apuntás a cualquier punto de la pantalla y te dice el código de ese color. Sirve para diseñar, o para copiar un color exacto de un juego o una imagen. El segundo es el extractor de texto: con Windows, Shift y T, seleccionás una zona de la pantalla y Windows copia las letras que hay ahí, incluso si están dentro de una imagen. Ideas: sacale el texto a la foto de un cartel, o copiá un código que aparece dentro de un video, sin tener que escribirlo a mano.",
+"El Explorador de archivos es donde viven tus carpetas y documentos. Aprender sus atajos te ahorra muchísimos clics. Control, Shift y N crea una carpeta nueva. F2 cambia el nombre de lo que tengas seleccionado. Alt y Enter muestra las propiedades. Alt y la flecha izquierda vuelve a la carpeta anterior, como en un navegador. Control y L te deja escribir la dirección de una carpeta. Idea: armá una estructura ordenada para tus proyectos, con una carpeta por materia o por juego, y practicá crearlas y renombrarlas sin tocar el mouse. Para elegir varios archivos, mantené apretado Control mientras hacés clic.",
+"Alt y Tab es el atajo para cambiar de programa sin usar el mouse. Si mantenés apretado Alt y tocás Tab varias veces, vas pasando por todas las ventanas abiertas. Windows y Tab muestra todas las ventanas juntas, y desde ahí también manejás los escritorios. Con Windows y M minimizás todo. Esto sirve cuando trabajás con muchas cosas abiertas y no querés perder tiempo. Hoy es el mini jefe del bloque. Tenés sesenta segundos para hacer cinco atajos distintos de estos diez días. Pedile a papá que te cronometre. Repasá antes los atajos de las ventanas y de las capturas. Mucha suerte."
+];
+let voz=null;
+function elegirVoz(){
+  if(!("speechSynthesis" in window))return;
+  const v=speechSynthesis.getVoices();
+  voz=v.find(x=>/es-AR/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;
+}
+if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=elegirVoz;elegirVoz()}
+function setBtn(on){const b=document.getElementById("baudio");if(b)b.textContent=on?"⏹ Parar":"🔊 Escuchar la explicación"}
+function parar(){if("speechSynthesis" in window)speechSynthesis.cancel();setBtn(false)}
+function escuchar(n){
+  if(!("speechSynthesis" in window)){aviso("Este navegador no puede leer en voz alta. Usá Edge.");return}
+  if(speechSynthesis.speaking){parar();return}
+  const u=new SpeechSynthesisUtterance(AUDIOS[n-1]);
+  u.lang=voz?voz.lang:"es-AR";if(voz)u.voice=voz;u.rate=0.95;
+  u.onend=function(){setBtn(false)};u.onerror=function(){setBtn(false)};
+  speechSynthesis.speak(u);setBtn(true);
+}
+
+const BLOQUES=["Atajos y velocidad","Archivos y almacenamiento","Sistema y diagnóstico","Terminal y automatización","Red, internet y seguridad","Nvidia, rendimiento y rescate"];
+let bl=null;
+// ===== BLOQUE 2 · Archivos y almacenamiento (días 11 a 20) =====
+const AV_RIESGO="⚠️ Día de cuidado: hacelo con papá. Antes, papá crea un punto de restauración. Hoy no cambies nada que no esté en el reto.";
+const AV_PAPA="👨‍👦 Hacelo con papá al lado.";
+DIAS.push(
+ {t:"Carpetas y rutas", e:"🗂️",
+  intro:"Toda carpeta tiene una dirección, como una casa. Saber leerla te deja llegar a cualquier lugar rápido.",
+  atajos:[["Ctrl + L","Escribir una ruta en el Explorador"],["%userprofile%","Escribilo en la barra y vas a tu carpeta de usuario"],["%appdata%","Datos de los programas (carpeta oculta)"],["C:\\Windows","Archivos del sistema: mirar sí, tocar no"],["C:\\Program Files","Programas instalados"]],
+  reto:"Abrí el Explorador. Escribí %userprofile% en la barra y mirá qué carpetas hay. Después escribí %appdata% y mirá adentro sin borrar nada.",
+  tip:"Una ruta se lee de izquierda a derecha: primero el disco, después la carpeta y después la subcarpeta."},
+ {t:"Búsqueda avanzada", e:"🔍",
+  intro:"Buscar bien es más rápido que ordenar todo. Con filtros encontrás un archivo entre miles.",
+  atajos:[["Ctrl + E","Ir a la caja de búsqueda"],["*.pdf","Buscar todos los archivos PDF"],["«frase exacta»","Con comillas busca esa frase tal cual"],["Opciones de búsqueda","Filtra por tipo, tamaño y fecha"]],
+  reto:"En tu carpeta de usuario buscá *.jpg. Después usá Opciones de búsqueda para filtrar por tamaño y por fecha. Encontrá la foto más pesada.",
+  tip:"El asterisco * reemplaza cualquier cosa. Por eso *.pdf busca todos los PDF sin importar el nombre."},
+ {t:"Extensiones y archivos ocultos", e:"🕵️",
+  intro:"La extensión es lo que va después del punto, como .jpg o .exe. Dice qué tipo de archivo es. Windows la esconde por defecto.",
+  atajos:[["Alt + V","Menú Ver del Explorador"],["Ver > Mostrar > Extensiones","Mostrar la extensión de los archivos"],["Ver > Mostrar > Elementos ocultos","Mostrar carpetas ocultas"],[".exe y .bat","Programas: pueden ser peligrosos"]],
+  reto:"Activá Extensiones de nombre de archivo y Elementos ocultos. Mirá cuántas extensiones distintas hay en tu carpeta Descargas.",
+  tip:"Un archivo llamado foto.jpg.exe no es una foto: es un programa disfrazado. Con las extensiones visibles lo descubrís."},
+ {t:"Sentido de almacenamiento", e:"🧹",
+  intro:"Tu disco tiene un tamaño limitado. Windows te muestra qué lo llena y puede limpiar solo.",
+  atajos:[["Win + I","Abrir Configuración"],["Sistema > Almacenamiento","Ver qué ocupa espacio"],["Sentido de almacenamiento","Limpieza automática de archivos temporales"],["Archivos temporales","Se pueden borrar sin riesgo"]],
+  reto:"Abrí Sistema > Almacenamiento y anotá qué categoría ocupa más. Con papá, limpiá solo los archivos temporales.",
+  tip:"No marques la opción Descargas sin mirar antes. Podrías borrar algo que querés guardar.",
+  aviso:AV_PAPA},
+ {t:"Copias de seguridad", e:"💾",
+  intro:"Si el disco falla o un virus rompe todo, lo que no tiene copia se pierde. Una copia es un seguro.",
+  atajos:[["Win + S","Buscar «Historial de archivos»"],["Historial de archivos","Copia automática en un disco externo"],["Copia de seguridad de Windows","Guarda carpetas y ajustes en OneDrive"],["Regla 3-2-1","3 copias, 2 lugares distintos, 1 fuera de casa"]],
+  reto:"Escribí en un papel o en el Bloc de notas tus 3 carpetas más importantes. Con papá, abrí Historial de archivos y mirá si pide un disco externo. No lo actives hoy.",
+  tip:"Una copia en el mismo disco no es una copia de verdad. Si se rompe el disco, se pierden las dos.",
+  aviso:AV_PAPA},
+ {t:"OneDrive", e:"☁️",
+  intro:"OneDrive es la nube de Microsoft. Guarda tus archivos en internet y los muestra en todas tus compus.",
+  atajos:[["Ícono de nube","Está abajo a la derecha, junto al reloj"],["Archivos a petición","Se ven en la compu pero viven en internet"],["Nube","El archivo está solo en internet"],["Tilde verde","El archivo está también en esta compu"]],
+  reto:"Abrí la configuración de OneDrive desde el ícono de la nube. Mirá qué carpetas se sincronizan. No cambies nada.",
+  tip:"Si borrás un archivo en OneDrive, se borra de todas las compus. Revisá la papelera de OneDrive si te equivocás."},
+ {t:"Comprimir y descomprimir", e:"📦",
+  intro:"Un ZIP junta muchos archivos en uno solo y los hace más livianos. Sirve para mandar cosas por mail o guardar espacio.",
+  atajos:[["Clic derecho > Comprimir en archivo ZIP","Crear un ZIP"],["Clic derecho > Extraer todo","Descomprimir un ZIP"],["7-Zip","Programa gratis con más formatos"],["winget install 7zip.7zip","Instalarlo por consola (lo vemos en el día 36)"]],
+  reto:"Elegí 3 archivos de práctica. Comprimilos en un ZIP. Mirá cuánto pesa cada uno y cuánto pesa el ZIP. Extraelo en otra carpeta.",
+  tip:"Las fotos y los videos ya vienen comprimidos. Un ZIP casi no los achica."},
+ {t:"Discos y particiones", e:"💿",
+  intro:"Un disco se puede dividir en partes llamadas particiones. Hoy solo vas a mirar, sin tocar nada.",
+  atajos:[["Win + X","Menú de herramientas"],["Win + R","Abrir Ejecutar"],["diskmgmt.msc","Administración de discos (escribilo en Ejecutar)"],["Disco 0","Normalmente es el disco principal del sistema"]],
+  reto:"Abrí Administración de discos. Anotá cuántos discos hay, de cuántos GB es cada uno y qué letra tienen. Prohibido formatear o borrar particiones.",
+  tip:"En esta pantalla un clic derecho puede borrar datos. Hoy solo se mira.",
+  aviso:AV_PAPA},
+ {t:"Pendrives: NTFS, exFAT y FAT32", e:"🔌",
+  intro:"Un pendrive tiene un sistema de archivos, que es la forma en que guarda los datos. Cada uno tiene ventajas.",
+  atajos:[["FAT32","Viejo y compatible, pero no guarda archivos de más de 4 GB"],["exFAT","Sirve en Windows y Mac, sin ese límite"],["NTFS","El de Windows, con permisos y seguridad"],["Clic derecho > Propiedades","Ver el sistema de archivos"],["Clic derecho > Expulsar","Sacarlo sin riesgo"]],
+  reto:"Conectá un pendrive. Entrá a Este equipo, clic derecho > Propiedades y mirá su sistema de archivos. Expulsalo bien antes de sacarlo. No lo formatees.",
+  tip:"Siempre expulsá antes de sacar el pendrive. Si no, podés perder los archivos."},
+ {t:"Permisos y propiedad", e:"🔐",
+  intro:"Cada archivo tiene dueño y reglas de quién puede leerlo o cambiarlo. Así Windows protege lo importante.",
+  atajos:[["Clic derecho > Propiedades > Seguridad","Ver quién puede hacer qué"],["Solo lectura","Se marca en Propiedades > General"],["Propietario","El dueño del archivo o carpeta"],["Administradores y Usuarios","Dos grupos con permisos distintos"]],
+  reto:"Creá un archivo de práctica. Marcalo como Solo lectura y probá cambiarlo y guardarlo. Después sacá la marca. Mirá la pestaña Seguridad, pero no cambies nada.",
+  tip:"Nunca cambies los permisos de carpetas del sistema, como Windows o Program Files."}
+);
+AUDIOS.push(
+"Todas las carpetas de la compu tienen una dirección, como una casa. Eso se llama ruta. Por ejemplo, C dos puntos, barra Users, barra tu nombre. Aprender a leerla sirve para ir directo a cualquier lugar. En la barra del Explorador escribí porcentaje userprofile porcentaje y te lleva a tu carpeta personal. Con porcentaje appdata porcentaje llegás a donde los programas guardan sus datos. La carpeta Windows es del sistema. Podés mirarla, pero no la toques. Idea: abrí tu carpeta de usuario y buscá dónde están guardadas tus capturas de pantalla.",
+"Buscar bien es mucho más rápido que ordenar todo. En el Explorador, apretá Control E y escribí lo que buscás. El asterisco reemplaza cualquier cosa, así que asterisco punto pdf te muestra todos los PDF. Si escribís una frase entre comillas, busca exactamente esa frase. Con las opciones de búsqueda filtrás por tipo, por tamaño y por fecha. Ideas: encontrá la foto más pesada de tu compu, o todos los archivos que cambiaste esta semana. Con práctica encontrás cualquier archivo en segundos, aunque tengas miles.",
+"Cada archivo tiene una extensión, que es lo que va después del punto. Por ejemplo punto jota peg para fotos, o punto e x e para programas. Windows la esconde por defecto, y eso puede ser peligroso. Activá las extensiones en el menú Ver, Mostrar. Así descubrís engaños, como un archivo llamado foto punto jpg punto exe, que en realidad es un programa. Además podés mostrar los archivos ocultos, que son los que Windows esconde para que no los toques. Idea: mirá cuántos tipos de archivo distintos tenés en la carpeta Descargas.",
+"Tu disco tiene un espacio limitado, y a veces se llena sin que te des cuenta. En Configuración, Sistema, Almacenamiento, Windows te muestra qué lo ocupa: juegos, videos, archivos temporales. El sentido de almacenamiento limpia automáticamente los archivos que ya no sirven. Los temporales se pueden borrar sin riesgo. Ideas: fijate qué categoría ocupa más espacio, y cuántos gigas recuperás limpiando temporales. Un cuidado: no marques la opción Descargas sin mirar antes, porque podrías borrar algo que querés guardar. Hacelo con papá al lado.",
+"Imaginate que tu compu se rompe mañana. Todo lo que no tiene copia se pierde para siempre. Una copia de seguridad es un seguro. Windows tiene el Historial de archivos, que copia tus carpetas a un disco externo, y la copia de seguridad de Windows, que guarda todo en la nube de OneDrive. La regla de los expertos es tres, dos, uno: tres copias, en dos lugares distintos, y una fuera de casa. Una copia en el mismo disco no sirve, porque si el disco falla, se pierden las dos. Hoy hacé la lista de tus tres carpetas más importantes.",
+"OneDrive es la nube de Microsoft. Guarda tus archivos en internet y los muestra en todas tus compus. El ícono de nube aparece abajo a la derecha, al lado del reloj. Una nube significa que el archivo está solo en internet. Un tilde verde significa que también está en esta compu. Así no ocupa lugar si no lo necesitás. Ideas: usalo para guardar tus trabajos de la escuela, así los ves desde cualquier compu. Ojo: si borrás un archivo en OneDrive, se borra en todas partes. Si te equivocás, buscalo en la papelera de OneDrive.",
+"Un archivo ZIP junta muchos archivos en uno solo y los hace más livianos. Sirve para mandar cosas por mail o ahorrar espacio. Para crearlo, seleccioná los archivos, hacé clic derecho y elegí comprimir en archivo ZIP. Para abrirlo, clic derecho y extraer todo. Hay un programa gratis llamado Siete Zip que maneja más formatos. Idea: juntá todos los trabajos de un proyecto en un ZIP antes de mandarlo. Un dato curioso: las fotos y los videos casi no se achican, porque ya vienen comprimidos.",
+"Un disco se puede dividir en partes que se llaman particiones, como si fueran habitaciones de una casa. Para ver cómo está organizado el tuyo, apretá Windows más R, escribí diskmgmt punto msc y dale Enter. Se abre Administración de discos. Ahí ves cuántos discos tiene la compu, cuánto pesa cada uno y qué letra tienen. Hoy solo se mira. Un clic derecho en esta pantalla puede borrar datos, así que no toques nada. Idea: dibujá un esquema de tus discos en un papel, con sus tamaños.",
+"Un pendrive guarda los datos con un sistema de archivos, que es como el idioma en que escribe. FAT treinta y dos es viejo y compatible con todo, pero no guarda archivos de más de cuatro gigas. E x FAT sirve en Windows y en Mac, y no tiene ese límite. NTFS es el de Windows, y agrega permisos y seguridad. Para ver cuál tiene, hacé clic derecho en el pendrive y elegí Propiedades. Idea: si querés pasar un juego grande a otra compu, usá un pendrive e x FAT. Y siempre expulsalo antes de sacarlo.",
+"Cada archivo tiene un dueño y reglas sobre quién puede leerlo o cambiarlo. Eso protege lo importante. En las propiedades de un archivo, la pestaña Seguridad muestra los grupos: Administradores y Usuarios, cada uno con distintos permisos. En la pestaña General podés marcar Solo lectura, y el archivo no se puede modificar por accidente. Ideas: marcá como solo lectura un trabajo ya terminado para no arruinarlo. Un cuidado: nunca cambies los permisos de las carpetas del sistema, como Windows o Program Files, porque podés romper la compu."
+);
+
+// ===== BLOQUE 3 · Sistema y diagnóstico (días 21 a 30) =====
+DIAS.push(
+ {t:"Administrador de tareas", e:"📊",
+  intro:"Es el tablero de control de tu compu. Muestra qué programas corren y cuánto recurso usan.",
+  atajos:[["Ctrl + Shift + Esc","Abrir el Administrador de tareas directo"],["Procesos","Programas en marcha, con CPU, memoria y disco"],["Rendimiento","Gráficos de CPU, memoria, disco y GPU"],["Finalizar tarea","Cierra un programa trabado"]],
+  reto:"Abrilo con Ctrl + Shift + Esc. Ordená por Memoria y encontrá el programa que más usa. En Rendimiento mirá CPU, Memoria y GPU.",
+  tip:"Finalizá tareas solo de programas que conocés. Si no sabés qué es, no lo cierres."},
+ {t:"Monitor de recursos", e:"📈",
+  intro:"Es el hermano grande del Administrador de tareas. Muestra con detalle qué usa el disco y la red.",
+  atajos:[["Win + R","Abrir Ejecutar"],["resmon","Monitor de recursos"],["perfmon","Monitor de rendimiento"],["Pestaña Red","Qué programas usan internet ahora"]],
+  reto:"Abrí resmon. En la pestaña Red mirá qué programa usa más internet mientras abrís una página web. Después mirá la pestaña Disco.",
+  tip:"Si la compu va lenta, el Monitor de recursos te dice si el problema es el disco, la memoria o la red."},
+ {t:"Visor de eventos", e:"📜",
+  intro:"Windows anota todo lo que pasa en un diario. Si algo falla, ahí está la pista.",
+  atajos:[["Win + R","Abrir Ejecutar"],["eventvwr","Visor de eventos"],["Registros de Windows > Sistema","Los avisos del sistema"],["Información, Advertencia, Error","Los niveles de gravedad"]],
+  reto:"Abrí eventvwr. Entrá en Registros de Windows > Sistema. Buscá un evento de nivel Error y copiá su texto en el Bloc de notas.",
+  tip:"No hace falta entender el error. Copiá el número del evento y buscalo en internet."},
+ {t:"Servicios de Windows (solo mirar)", e:"⚙️",
+  intro:"Los servicios son tareas que Windows corre en segundo plano, como el sonido o las actualizaciones. Hoy solo se mira.",
+  atajos:[["Win + R","Abrir Ejecutar"],["services.msc","Lista de servicios"],["Estado: En ejecución","El servicio está andando"],["Tipo de inicio","Automático, manual o deshabilitado"]],
+  reto:"Abrí services.msc. Ordená por Estado. Leé la descripción de 3 servicios, como Windows Update, Audio de Windows y Cola de impresión. No detengas ni cambies ninguno.",
+  tip:"Apagar un servicio sin saber puede romper el sonido, internet o las actualizaciones.",
+  aviso:AV_RIESGO},
+ {t:"Programas de inicio", e:"🚦",
+  intro:"Algunos programas se abren solos cuando prendés la compu. Si son muchos, el arranque tarda.",
+  atajos:[["Ctrl + Shift + Esc","Administrador de tareas"],["Aplicaciones de arranque","Lista de programas que arrancan solos"],["Impacto de inicio","Alto, Medio o Bajo"],["Deshabilitar","Evita que arranque, sin desinstalarlo"]],
+  reto:"Abrí Aplicaciones de arranque. Anotá cuáles tienen impacto Alto. Con papá, deshabilitá uno que no necesites. Se puede volver a habilitar.",
+  tip:"Deshabilitar no desinstala nada. Es reversible, así que probá sin miedo.",
+  aviso:AV_PAPA},
+ {t:"Configuración y Panel de control", e:"🎛️",
+  intro:"Windows tiene dos lugares para ajustar cosas. El nuevo es Configuración. El viejo es el Panel de control, que todavía sirve.",
+  atajos:[["Win + I","Configuración"],["Win + R","Abrir Ejecutar"],["control","Panel de control"],["Win + X","Menú con atajos a herramientas"]],
+  reto:"Buscá cómo cambiar el volumen en Configuración y en el Panel de control. Después abrí Opciones de energía en el Panel de control.",
+  tip:"Algunas opciones avanzadas solo están en el Panel de control. Conviene conocer los dos."},
+ {t:"Administrador de dispositivos", e:"🔧",
+  intro:"Muestra todo el hardware de tu compu y si cada pieza anda bien.",
+  atajos:[["Win + X","Menú de herramientas"],["devmgmt.msc","Administrador de dispositivos (Win + R)"],["Triángulo amarillo","Una pieza tiene un problema"],["Adaptadores de pantalla","Ahí está tu placa Nvidia"]],
+  reto:"Abrilo. Desplegá Adaptadores de pantalla. Hacé doble clic en tu placa Nvidia, andá a la pestaña Controlador y anotá la versión y la fecha. No desinstales nada.",
+  tip:"Un triángulo amarillo casi siempre se arregla actualizando el controlador."},
+ {t:"Información del sistema", e:"🧾",
+  intro:"Conocer los datos de tu compu sirve para pedir ayuda, comprar piezas o saber si un juego va a andar.",
+  atajos:[["Win + Pausa","Abrir Acerca de tu equipo"],["winver","Qué versión de Windows tenés (Win + R)"],["msinfo32","Información completa del sistema (Win + R)"],["Sistema > Acerca de","Procesador, RAM y tipo de sistema"]],
+  reto:"Abrí Acerca de y anotá el procesador, la memoria RAM y la versión de Windows. Después escribí winver y mirá la versión completa.",
+  tip:"Si alguna vez pedís ayuda en internet, estos datos son lo primero que te van a preguntar."},
+ {t:"Windows Update", e:"🔄",
+  intro:"Las actualizaciones arreglan errores y tapan agujeros de seguridad. Conviene entender cómo se manejan.",
+  atajos:[["Win + I","Configuración"],["Windows Update","Buscar e instalar actualizaciones"],["Pausar actualizaciones","Las frena por unas semanas"],["Historial de actualizaciones","Qué se instaló y cuándo"],["Horas activas","Evita reinicios mientras usás la compu"]],
+  reto:"Abrí Windows Update. Mirá el historial de actualizaciones. Con papá, configurá las horas activas para que no reinicie mientras jugás. No desinstales nada.",
+  tip:"Pausar sirve para postergar, pero no lo dejes pausado mucho tiempo. Te quedás sin protección.",
+  aviso:AV_PAPA},
+ {t:"Modo seguro y recuperación", e:"🛟",
+  intro:"Si Windows no arranca bien, el Modo seguro lo inicia con lo mínimo para arreglar el problema.",
+  atajos:[["Shift + Reiniciar","Entra al menú de recuperación"],["Sistema > Recuperación","Inicio avanzado"],["Solucionar problemas > Opciones avanzadas","Menú de herramientas de rescate"],["Modo seguro","Arranca sin programas extra"]],
+  reto:"Con papá, mirá el camino hasta el Modo seguro. Si papá quiere, entren, observen cómo se ve la pantalla y reinicien normal. Primero revisen si el disco tiene BitLocker, porque puede pedir una clave.",
+  tip:"En Modo seguro podés desinstalar un programa o un controlador que causa el problema.",
+  aviso:AV_PAPA}
+);
+AUDIOS.push(
+"El Administrador de tareas es el tablero de control de tu compu. Se abre con Control, Shift y Escape. En la pestaña Procesos ves qué programas están corriendo y cuánta memoria y procesador usan. En Rendimiento ves gráficos de la CPU, la memoria, el disco y también la placa de video. Si un programa se traba, lo seleccionás y apretás Finalizar tarea. Ideas: ordená por memoria y descubrí qué programa gasta más. Un cuidado: cerrá solo programas que conozcas. Si no sabés qué es algo, no lo cierres.",
+"El Monitor de recursos es como el Administrador de tareas, pero con más detalle. Apretá Windows más R, escribí resmon y dale Enter. Tiene pestañas para CPU, memoria, disco y red. En la pestaña Red ves qué programas usan internet en este momento. Sirve para descubrir qué está comiendo tu conexión mientras jugás. Si la compu va lenta, acá averiguás si el problema es el disco, la memoria o la red. Idea: abrí una página pesada y mirá cómo sube el uso de la red.",
+"Windows anota todo lo que pasa en un diario, y se llama Visor de eventos. Escribí eventvwr en Ejecutar. Entrá en Registros de Windows, Sistema. Cada línea tiene un nivel: información, advertencia o error. Cuando algo falla, ahí está la pista. No hace falta entender todo. Copiá el número del evento, buscalo en internet y probablemente alguien ya lo resolvió. Idea: la próxima vez que un programa se cierre solo, buscá el error en este diario. Es lo que hacen los técnicos.",
+"Los servicios son tareas que Windows corre en segundo plano, sin que las veas, como el sonido, la impresión o las actualizaciones. Se ven escribiendo services punto msc en Ejecutar. Cada servicio tiene un estado, que dice si está en ejecución, y un tipo de inicio: automático, manual o deshabilitado. Hoy solo se mira. Apagar un servicio sin saber qué hace puede romper el sonido, internet o las actualizaciones. Es un día de cuidado, así que hacelo con papá. Leé la descripción de tres servicios para aprender para qué sirven.",
+"Cuando prendés la compu, algunos programas se abren solos. Si son muchos, el arranque tarda. Para verlos, abrí el Administrador de tareas y andá a Aplicaciones de arranque. Cada una tiene un impacto: alto, medio o bajo. Podés deshabilitar las que no necesitás, por ejemplo un programa de juegos que no usás siempre. Deshabilitar no desinstala nada, y se puede volver a habilitar. Idea: anotá el tiempo que tarda tu compu en arrancar, deshabilitá uno de impacto alto, y volvé a medir.",
+"Windows tiene dos lugares para ajustar cosas. Configuración es el nuevo, con un diseño más simple. El Panel de control es el viejo, pero todavía tiene opciones que no están en el nuevo. Para abrir Configuración, usá Windows más I. Para el Panel de control, apretá Windows más R y escribí control. Ideas: buscá las Opciones de energía en el Panel de control, que tienen más detalle. Conocer los dos lugares te evita el clásico no encuentro dónde se cambia eso.",
+"El Administrador de dispositivos muestra todo el hardware de tu compu: el teclado, el mouse, el sonido, la placa de video. Se abre con Windows más X. Si una pieza tiene un triángulo amarillo, significa que tiene un problema, y casi siempre se arregla actualizando el controlador. Desplegá Adaptadores de pantalla y vas a ver tu placa Nvidia. Con doble clic, en la pestaña Controlador, ves la versión y la fecha. Idea: anotá la versión de tu controlador, porque la vamos a usar en los días de Nvidia.",
+"Conocer los datos de tu compu sirve para pedir ayuda, comprar piezas o saber si un juego va a andar. Apretá Windows más Pausa y se abre la pantalla Acerca de. Ahí ves el procesador, la memoria RAM y la versión de Windows. Para más detalle, escribí winver o msinfo treinta y dos en Ejecutar. Idea: armá una ficha con las especificaciones de tu compu en el Bloc de notas. Cuando pidas ayuda en internet, esos datos son lo primero que te van a preguntar.",
+"Las actualizaciones de Windows arreglan errores y tapan agujeros de seguridad. Están en Configuración, Windows Update. Podés ver el historial de lo que se instaló, pausar las actualizaciones por unas semanas, y configurar las horas activas para que Windows no reinicie mientras jugás. Ideas: poné tus horas activas en el horario en que más usás la compu. Un cuidado: pausar sirve para postergar, pero no lo dejes pausado mucho tiempo, porque te quedás sin protección. Hacelo con papá.",
+"A veces Windows no arranca bien. Para eso existe el Modo seguro, que inicia la compu con lo mínimo para poder arreglar el problema. Para llegar, mantené apretada la tecla Shift y hacé clic en Reiniciar. Después elegí Solucionar problemas, Opciones avanzadas, Configuración de inicio. En Modo seguro podés desinstalar un programa o un controlador que causa el problema. Si el disco tiene BitLocker, puede pedirte una clave, así que revisalo antes. Hacelo con papá, y al terminar, reiniciá normal."
+);
+
+// ===== BLOQUE 4 · Terminal y automatización (días 31 a 40) =====
+DIAS.push(
+ {t:"Terminal de Windows", e:"🖤",
+  intro:"La Terminal es una ventana donde le das órdenes a la compu escribiendo. Es más rápida que el mouse cuando sabés usarla.",
+  atajos:[["Win + X","Menú de herramientas, con Terminal"],["Ctrl + Shift + T","Nueva pestaña"],["Ctrl + Shift + W","Cerrar la pestaña"],["Alt + Shift + D","Dividir el panel en dos"],["Ctrl + Shift + P","Paleta de comandos"]],
+  reto:"Abrí la Terminal. Abrí una pestaña de PowerShell y otra de Símbolo del sistema desde la flecha hacia abajo. Dividí un panel en dos.",
+  tip:"Con la flecha hacia arriba repetís el último comando. Con Tab se autocompleta."},
+ {t:"CMD básico", e:"⌨️",
+  intro:"CMD es el Símbolo del sistema, la consola clásica de Windows. Con pocos comandos manejás carpetas y archivos.",
+  atajos:[["dir","Lista lo que hay en la carpeta"],["cd carpeta","Entrar a una carpeta"],["cd ..","Subir una carpeta"],["mkdir nombre","Crear una carpeta"],["copy a b","Copiar un archivo"],["cls","Limpiar la pantalla"]],
+  reto:"En CMD escribí cd %userprofile% y después mkdir PruebaCMD. Entrá con cd PruebaCMD. Escribí echo hola > hola.txt y después dir. Abrí el archivo.",
+  tip:"Con Tab autocompletás el nombre de una carpeta. Ahorra mucho tiempo."},
+ {t:"PowerShell: comandos", e:"🔷",
+  intro:"PowerShell es una consola más potente. Sus comandos se llaman cmdlets y tienen nombres fáciles de adivinar: verbo, guion, sustantivo.",
+  atajos:[["Get-Help comando","Ayuda sobre un comando"],["Get-Command","Lista de comandos disponibles"],["Get-ChildItem","Ver archivos (como dir)"],["Get-Process","Ver procesos en ejecución"],["Get-Date","Fecha y hora actual"]],
+  reto:"En PowerShell probá Get-Date, Get-ChildItem y Get-Process. Después escribí Get-Help Get-Process y leé qué hace.",
+  tip:"Si no sabés qué comando usar, escribí Get-Command *algo* con un asterisco antes y después de la palabra."},
+ {t:"PowerShell: pipes y filtros", e:"🚰",
+  intro:"El pipe, que es la barra vertical, pasa el resultado de un comando al siguiente. Así armás cadenas que filtran y ordenan.",
+  atajos:[["Get-Process | Sort-Object CPU -Descending","Procesos ordenados por uso de CPU"],["| Select-Object -First 5","Quedarse con los primeros 5"],["| Where-Object {$_.WorkingSet -gt 500MB}","Filtrar los que usan más de 500 MB"],["| Measure-Object","Contar elementos"]],
+  reto:"Escribí Get-Process | Sort-Object CPU -Descending | Select-Object -First 5. Después contá cuántos archivos hay en tu carpeta con Get-ChildItem | Measure-Object.",
+  tip:"El pipe es la tecla a la izquierda del 1 en teclado latinoamericano. En teclado de España es Alt Gr + 1. Leelo como «y después»."},
+ {t:"Diagnóstico de red", e:"🌐",
+  intro:"Cuatro comandos que usan todos los técnicos para saber por qué no anda internet.",
+  atajos:[["ipconfig /all","Datos de tu conexión"],["ping 8.8.8.8","¿Llego a internet?"],["ping google.com","¿Funciona el nombre?"],["tracert google.com","El camino que sigue el mensaje"],["nslookup google.com","Qué dirección tiene un nombre"]],
+  reto:"Abrí CMD y probá los cinco comandos. Anotá cuántos milisegundos tarda el ping. Compará ping 8.8.8.8 con ping google.com.",
+  tip:"Si responde la dirección numérica pero no el nombre, el problema es el DNS. Es una pista clave."},
+ {t:"winget: instalar por consola", e:"📥",
+  intro:"winget es el instalador de programas de Windows. Instala, actualiza y desinstala escribiendo comandos.",
+  atajos:[["winget search vlc","Buscar un programa"],["winget install 7zip.7zip","Instalar un programa"],["winget list","Programas instalados"],["winget upgrade","Ver actualizaciones disponibles"],["winget uninstall nombre","Desinstalar"]],
+  reto:"En la Terminal escribí winget list y mirá lo que tenés. Después winget upgrade para ver qué se puede actualizar. Con papá, instalá un programa chico.",
+  tip:"Instalar con winget viene de fuentes verificadas. Es más seguro que bajar un instalador de cualquier página.",
+  aviso:AV_PAPA},
+ {t:"sfc y DISM: reparar Windows", e:"🩺",
+  intro:"Si Windows anda raro, estos comandos revisan sus archivos y reparan los dañados.",
+  atajos:[["Win + X + A","Abrir la Terminal como administrador"],["sfc /scannow","Revisa y repara archivos del sistema"],["DISM /Online /Cleanup-Image /CheckHealth","Chequea si la imagen de Windows está dañada"],["DISM /Online /Cleanup-Image /RestoreHealth","Repara la imagen de Windows"]],
+  reto:"Con papá, abrí la Terminal como administrador. Ejecutá sfc /scannow y esperá hasta el 100 por ciento. Leé el resultado. No cierres la ventana antes.",
+  tip:"Si sfc no puede arreglar todo, primero corré DISM RestoreHealth y después sfc de nuevo.",
+  aviso:AV_PAPA},
+ {t:"Scripts .bat y .ps1", e:"📝",
+  intro:"Un script es un archivo con una lista de comandos. Lo ejecutás con doble clic y hace todo solo.",
+  atajos:[["@echo off","Oculta los comandos mientras corre"],["echo Hola","Muestra un texto"],["pause","Espera una tecla antes de cerrar"],["start notepad","Abre un programa"],[".ps1","Script de PowerShell: Windows lo bloquea por defecto"]],
+  reto:"En el Bloc de notas escribí: @echo off, después echo Hola Joaco, después pause. Guardalo como hola.bat (con extensiones visibles). Hacé doble clic.",
+  tip:"Nunca ejecutes un script que te pasó otra persona sin leerlo. Podría hacer cosas que no querés."},
+ {t:"Programador de tareas", e:"⏰",
+  intro:"Le decís a Windows que haga algo solo, a una hora o cuando pasa algo. Es automatización de verdad.",
+  atajos:[["Win + R","Abrir Ejecutar"],["taskschd.msc","Programador de tareas"],["Crear tarea básica","Asistente paso a paso"],["Desencadenador","Cuándo se ejecuta"],["Acción","Qué hace"]],
+  reto:"Creá una tarea básica llamada Hola Joaco. Programala para dentro de 2 minutos. Que abra el Bloc de notas. Esperá a que se abra y después borrá la tarea.",
+  tip:"Una tarea puede abrir un programa cada día, borrar temporales cada semana o avisarte algo a cierta hora."},
+ {t:"Variables de entorno y PATH", e:"🧬",
+  intro:"Las variables de entorno son datos que Windows guarda con nombre, como tu usuario o la carpeta temporal. PATH le dice dónde buscar programas. Hoy solo se mira.",
+  atajos:[["echo %USERNAME%","Tu nombre de usuario"],["echo %TEMP%","La carpeta de temporales"],["echo %PATH%","Lista de carpetas donde busca programas"],["set","Muestra todas las variables"],["Win + S","Buscar «variables de entorno»"]],
+  reto:"En CMD escribí echo %USERNAME%, echo %COMPUTERNAME% y echo %TEMP%. Después abrí la ventana de variables de entorno, mirá y apretá Cancelar. No cambies nada.",
+  tip:"Si borrás algo de PATH sin saber, algunos programas dejan de funcionar desde la consola.",
+  aviso:AV_RIESGO}
+);
+AUDIOS.push(
+"La Terminal de Windows es una ventana donde le das órdenes a la compu escribiendo. Parece difícil, pero es más rápida que el mouse cuando sabés usarla. Se abre con Windows más X. Con Control, Shift y T abrís una pestaña nueva. Con Alt, Shift y D dividís el panel en dos, así ves dos consolas a la vez. En la misma Terminal podés abrir PowerShell, que es la moderna, y el Símbolo del sistema, que es la clásica. Idea: abrí tres pestañas distintas y practicá moverte entre ellas. Con la flecha hacia arriba repetís el último comando.",
+"CMD, o Símbolo del sistema, es la consola clásica. Con pocos comandos manejás carpetas y archivos. Dir muestra lo que hay en la carpeta. Cd, seguido del nombre, entra a una carpeta. Cd punto punto sube un nivel. Mkdir crea una carpeta. Copy copia un archivo. Y cls limpia la pantalla. Un truco clave: apretá Tab y la consola completa el nombre. Idea: creá una carpeta desde la consola, entrá, escribí un archivo con echo y mirá que apareció con dir. Después ábrilo con el Explorador y comprobá que es el mismo archivo.",
+"PowerShell es una consola más potente que CMD. Sus comandos se llaman cmdlets, y son fáciles de adivinar porque tienen la forma verbo, guion, sustantivo. Get guion Date te da la fecha. Get guion ChildItem lista archivos. Get guion Process muestra los programas corriendo. Y si no sabés qué hace un comando, escribí Get guion Help y su nombre. Idea: con Get guion Command y un asterisco antes y después de una palabra, buscás comandos relacionados. Es como tener un manual dentro de la compu.",
+"En PowerShell, la barra vertical se llama pipe y pasa el resultado de un comando al siguiente. Es como una cadena de montaje. Por ejemplo: Get guion Process, pipe, Sort guion Object CPU, para ordenar los programas por uso del procesador. Después, pipe, Select guion Object guion First cinco, para quedarte con los cinco primeros. Con Where guion Object filtrás los que cumplen una condición. Idea: encontrá los programas que usan más de quinientos megas de memoria. En teclado latinoamericano, el pipe es la tecla a la izquierda del uno. En teclado de España, es Alt Gr y uno.",
+"Estos cinco comandos los usan todos los técnicos cuando no anda internet. Ipconfig barra all muestra los datos de tu conexión. Ping ocho punto ocho punto ocho punto ocho prueba si llegás a internet. Ping google punto com prueba si funciona el nombre. Tracert muestra el camino que recorre el mensaje. Y nslookup te dice qué dirección tiene un nombre. Clave: si responde el ping a la dirección numérica pero no al nombre, el problema es el DNS. Idea: comparalo con tu conexión a la hora que más la usás.",
+"Winget es el instalador de programas de Windows por consola. Winget search busca un programa. Winget install lo instala. Winget list muestra lo que ya tenés. Y winget upgrade te dice qué se puede actualizar. Es más seguro que bajar instaladores de páginas cualquiera, porque los programas vienen de fuentes verificadas. Idea: con un solo comando, actualizá todos tus programas viejos. Instalar algo nuevo hacelo con papá al lado, para decidir juntos qué conviene tener.",
+"A veces Windows anda raro, con errores o pantallas azules. Para eso hay dos comandos de reparación. Sfc barra scannow revisa los archivos del sistema y repara los dañados. DISM, con la opción RestoreHealth, repara la imagen de Windows que sfc usa de modelo. Necesitás abrir la Terminal como administrador, con Windows más X y después la letra A. Esperá hasta el cien por ciento y no cierres la ventana antes. Si sfc no puede arreglar todo, corré primero DISM y después sfc de nuevo. Hacelo con papá.",
+"Un script es un archivo con una lista de comandos que se ejecutan solos con un doble clic. Los archivos punto bat son los de CMD. Los punto p s uno son los de PowerShell, y Windows los bloquea por defecto por seguridad. Armá uno simple en el Bloc de notas: arroba echo off, después echo Hola Joaco, después pause, y guardalo como hola punto bat. Idea: hacé un script que abra tus tres programas de estudio juntos con el comando start. Un cuidado importante: nunca ejecutes un script que te mandó otra persona sin leerlo antes.",
+"El Programador de tareas le dice a Windows que haga algo solo, a cierta hora o cuando pasa algo. Se abre escribiendo taskschd punto msc en Ejecutar. Creás una tarea básica en tres pasos: ponés un nombre, elegís cuándo se ejecuta, y elegís qué hace. Ideas: abrir tus programas de estudio todos los días a las cinco de la tarde, o vaciar una carpeta de descargas una vez por semana. Esto es automatización de verdad: hacés una vez la tarea y la compu la repite siempre. Probalo con una tarea que se ejecute en dos minutos.",
+"Las variables de entorno son datos con nombre que Windows guarda, como tu usuario, el nombre de la compu o la carpeta de temporales. Se escriben entre signos de porcentaje, como porcentaje USERNAME porcentaje. Hay una muy importante: PATH, que es la lista de carpetas donde Windows busca los programas cuando los escribís en la consola. Hoy es un día de cuidado: solo se mira. Si borrás algo de PATH sin saber, algunos programas dejan de funcionar desde la consola. Hacelo con papá, y apretá Cancelar al final."
+);
+
+// ===== BLOQUE 5 · Red, internet y seguridad (días 41 a 50) =====
+DIAS.push(
+ {t:"Wi-Fi: señal y bandas", e:"📶",
+  intro:"El Wi-Fi tiene dos bandas. Una llega más lejos y la otra va más rápido. Elegir bien mejora juegos y videollamadas. Si tu compu va por cable, mirá la parte de Ethernet.",
+  atajos:[["Win + A","Panel rápido con el Wi-Fi"],["Propiedades de la red","Banda, señal y velocidad"],["netsh wlan show interfaces","Datos de tu conexión Wi-Fi (CMD)"],["2,4 GHz","Llega más lejos, pero es más lenta"],["5 GHz","Más rápida, pero con menos alcance"]],
+  reto:"Abrí Configuración > Red e internet. Mirá si tu compu usa Wi-Fi o cable. Si es Wi-Fi, anotá la banda y la señal. Corré el comando netsh en CMD.",
+  tip:"Para jugar online, el cable de red siempre gana al Wi-Fi: menos lag y más estable."},
+ {t:"DNS: la agenda de internet", e:"📖",
+  intro:"El DNS traduce nombres como google.com en direcciones numéricas. Si falla, internet parece caída aunque no lo esté.",
+  atajos:[["ipconfig /flushdns","Borrar la memoria del DNS"],["nslookup google.com","Ver la dirección de un nombre"],["1.1.1.1","DNS público de Cloudflare"],["8.8.8.8","DNS público de Google"],["Red e internet > Propiedades > DNS","Dónde se cambia"]],
+  reto:"Corré ipconfig /flushdns. Corré nslookup google.com. Con papá, mirá dónde se cambia el DNS en Configuración. No lo cambies hoy.",
+  tip:"Un DNS rápido puede hacer que las páginas abran un poco antes. Papá decide cuál usar en casa.",
+  aviso:AV_PAPA},
+ {t:"Seguridad de Windows", e:"🛡️",
+  intro:"Windows trae un antivirus gratis, llamado Microsoft Defender. Se maneja desde la app Seguridad de Windows.",
+  atajos:[["Win + S","Buscar «Seguridad de Windows»"],["Protección contra virus y amenazas","Análisis y estado"],["Análisis rápido","Revisa las zonas más comunes"],["Historial de protección","Qué amenazas se detectaron"]],
+  reto:"Abrí Seguridad de Windows. Hacé un análisis rápido. Cuando termine, mirá el historial de protección y anotá si encontró algo.",
+  tip:"Si el icono tiene una cruz roja, avisale a papá. Significa que algo no está protegido."},
+ {t:"Firewall", e:"🧱",
+  intro:"El firewall es un guardia que decide qué conexiones entran y salen de tu compu.",
+  atajos:[["Seguridad de Windows > Firewall","Estado del firewall"],["Red privada","Tu casa, de confianza"],["Red pública","Lugares abiertos, como un bar"],["Permitir una aplicación","Lista de programas habilitados"],["wf.msc","Firewall avanzado (Win + R)"]],
+  reto:"Abrí Firewall y protección de red. Mirá qué tipo de red está activa. Entrá a Permitir una aplicación y mirá la lista. No cambies nada.",
+  tip:"En una red pública, como un bar o un aeropuerto, Windows pone más restricciones. Es lo correcto."},
+ {t:"Contraseñas y Windows Hello", e:"🔑",
+  intro:"Una contraseña corta o repetida es una puerta sin llave. Una buena frase te protege mucho.",
+  atajos:[["Frase larga","Cuatro o más palabras sin relación"],["No repetir","Una contraseña distinta por cuenta"],["Windows Hello","PIN, huella o cara para entrar a Windows"],["Contraseñas > Opciones de inicio de sesión","Dónde se configura (Cuentas)"],["Verificación en dos pasos","Pide un código extra"]],
+  reto:"Inventá una frase de 4 palabras que recuerdes fácil. Revisá con papá que no se repita en otras cuentas. Mirá el PIN en Configuración > Cuentas. No escribas contraseñas reales en esta página.",
+  tip:"Largo gana a complicado. «caballo-azul-tostadora-nube» es mejor que «P4ss!».",
+  aviso:AV_PAPA},
+ {t:"Cuentas: local, Microsoft, admin y estándar", e:"👤",
+  intro:"Una cuenta de administrador puede cambiar todo. Una estándar no puede romper el sistema. Usar la correcta es una medida de seguridad.",
+  atajos:[["Win + I > Cuentas","Ver tu cuenta"],["Cuenta de Microsoft","Se sincroniza con la nube"],["Cuenta local","Solo existe en esta compu"],["Administrador","Puede instalar y cambiar todo"],["Estándar","Usa programas sin tocar el sistema"]],
+  reto:"Abrí Cuentas > Tu información. Mirá si tu cuenta es de administrador o estándar y si es local o de Microsoft. Hablalo con papá: ¿cuál conviene para jugar?",
+  tip:"Si un virus entra con una cuenta estándar, hace menos daño. Por eso conviene usar esa para el día a día.",
+  aviso:AV_PAPA},
+ {t:"UAC y ejecutar como administrador", e:"🛑",
+  intro:"UAC es el aviso azul o amarillo que pregunta si querés permitir cambios. Existe para frenar programas que quieren tocar el sistema.",
+  atajos:[["Ctrl + Shift + Enter","Abrir un programa como administrador desde Buscar"],["Clic derecho > Ejecutar como administrador","La misma idea"],["Win + X + A","Terminal como administrador"],["Editor verificado","Quién publica el programa que te pide permiso"]],
+  reto:"Abrí la Terminal como administrador y mirá el aviso UAC. Leé el nombre del editor. Apretá No o Cancelar. Anotá qué dice.",
+  tip:"Si aparece un aviso UAC y vos no abriste nada, decí que no. Podría ser un programa dañino.",
+  aviso:AV_PAPA},
+ {t:"Phishing y descargas seguras", e:"🎣",
+  intro:"Phishing es cuando alguien te engaña para robarte tu cuenta o hacerte instalar algo malo. Los juegos son un blanco favorito.",
+  atajos:[["Robux o V-Bucks gratis","Siempre es una trampa"],["Prisa o miedo","«Hacelo YA o perdés tu cuenta»: señal de engaño"],["Mouse sobre el link","Mirá la dirección real sin hacer clic"],["Sitio oficial","Descargá solo de la página original"],["Archivo .exe de un desconocido","No lo abras"]],
+  reto:"Con papá, inventen 3 mensajes: 2 trampa y 1 real. Que papá te los muestre mezclados. Decí cuáles son trampa y qué señales viste.",
+  tip:"Ninguna página oficial regala moneda del juego a cambio de tu contraseña. Nunca la des."},
+ {t:"BitLocker (solo concepto)", e:"🔒",
+  intro:"BitLocker cifra el disco: si alguien roba la compu, no puede leer lo que hay adentro sin la clave. Hoy es solo concepto.",
+  atajos:[["Cifrado de dispositivo","Configuración > Privacidad y seguridad"],["Administrar BitLocker","Buscalo con Win + S"],["Clave de recuperación","48 números para entrar si algo falla"],["Windows Pro","Incluye BitLocker completo"]],
+  reto:"Con papá, buscá «Administrar BitLocker» y mirá si el disco está cifrado. No lo actives, no lo desactives. Solo anotá el estado.",
+  tip:"Si alguna vez se activa, la clave de recuperación se guarda en un lugar seguro. Sin ella, no hay forma de entrar.",
+  aviso:AV_PAPA},
+ {t:"Privacidad: permisos de apps", e:"🙈",
+  intro:"Las aplicaciones piden permiso para usar tu cámara, tu micrófono y tu ubicación. Vos decidís.",
+  atajos:[["Win + I > Privacidad y seguridad","Todos los permisos"],["Cámara","Qué apps pueden usarla"],["Micrófono","Qué apps pueden escucharte"],["Ubicación","Qué apps saben dónde estás"],["Diagnóstico y comentarios","Qué datos manda Windows a Microsoft"]],
+  reto:"Revisá los permisos de Cámara y Micrófono. Apagá el permiso a las apps que no lo necesitan. Con papá, mirá Diagnóstico y comentarios.",
+  tip:"Windows muestra un ícono cuando la cámara o el micrófono están en uso. Si lo ves sin motivo, investigá."}
+);
+AUDIOS.push(
+"El Wi-Fi tiene dos bandas. La de dos coma cuatro gigahertz llega más lejos, pero es más lenta. La de cinco gigahertz es más rápida, pero tiene menos alcance. Si estás cerca del router, conviene la de cinco. Si estás lejos, la de dos coma cuatro. Para ver la tuya, abrí Configuración, Red e internet, Wi-Fi. Si tu compu va por cable, mirá la parte de Ethernet. Para jugar online, el cable siempre gana al Wi-Fi, porque tiene menos lag y es más estable. Idea: probá tu velocidad en las dos bandas.",
+"El DNS es como la agenda de internet. Traduce nombres, como google punto com, en direcciones numéricas que las máquinas entienden. Si el DNS falla, internet parece caída aunque no lo esté. Con ipconfig barra flushdns borrás la memoria del DNS y a veces se arregla. Con nslookup ves qué dirección tiene un nombre. Hay DNS públicos como uno punto uno punto uno punto uno, de Cloudflare, o ocho punto ocho punto ocho punto ocho, de Google. Cambiarlo lo decide papá, porque afecta a toda la compu. Hoy solo mirá dónde se cambia.",
+"Windows trae un antivirus gratis que se llama Microsoft Defender. Se maneja desde la app Seguridad de Windows. Ahí ves si todo está protegido, podés hacer un análisis rápido de las zonas más comunes, y mirar el historial de amenazas detectadas. Idea: hacé un análisis rápido una vez por semana, por ejemplo los domingos. Si el icono de la app aparece con una cruz roja, avisale a papá, porque significa que algo no está protegido. Un antivirus ayuda mucho, pero no reemplaza el sentido común.",
+"El firewall es un guardia que decide qué conexiones entran y salen de tu compu. En la app Seguridad de Windows, sección Firewall y protección de red, ves tres tipos de red. La de dominio es de empresas. La privada es tu casa, de confianza. La pública es un lugar abierto, como un bar. En redes públicas, Windows pone más restricciones, y eso es lo correcto. También hay una lista de programas permitidos. Hoy solo se mira. Idea: averiguá si tu compu está en red privada o pública. En casa debería ser privada.",
+"Una contraseña corta o repetida es una puerta sin llave. Las mejores no son complicadas, son largas. Una frase de cuatro palabras sin relación, como caballo, azul, tostadora, nube, es más difícil de adivinar que una con símbolos raros. Usá una contraseña distinta para cada cuenta. Windows Hello te deja entrar con un PIN, una huella o la cara. Y la verificación en dos pasos pide un código extra, así que aunque alguien robe tu contraseña, no puede entrar. No escribas contraseñas reales en esta página. Hacelo con papá.",
+"Windows tiene cuentas de administrador y cuentas estándar. La de administrador puede instalar programas y cambiar todo. La estándar puede usar la compu sin tocar el sistema. Usar una cuenta estándar para el día a día es una medida de seguridad: si entra un virus, hace menos daño. También hay cuentas de Microsoft, que se sincronizan con la nube, y cuentas locales, que solo existen en esa compu. Abrí Configuración, Cuentas, Tu información, y mirá cuál tenés. Hablalo con papá para decidir cuál conviene usar para jugar.",
+"El aviso UAC es esa ventana que pregunta si querés permitir que un programa haga cambios. Existe para frenar programas que quieren tocar el sistema sin permiso. Siempre leé el nombre del editor, que es quién publica el programa. Para abrir un programa como administrador, usá Control, Shift y Enter desde el buscador, o clic derecho, ejecutar como administrador. La regla de oro: si aparece un aviso UAC y vos no abriste nada, decí que no. Podría ser un programa dañino. Practicalo con papá, y apretá No al final.",
+"Phishing es cuando alguien te engaña para robarte la cuenta o hacerte instalar algo malo. Los juegos son un blanco favorito. Si alguien te ofrece Robux o V-Bucks gratis, es una trampa, siempre. Las señales de engaño son la prisa, como hacelo ya o perdés tu cuenta, los links raros, y los archivos que te mandan desconocidos. Antes de hacer clic, poné el mouse sobre el link y mirá la dirección real. Descargá siempre de la página oficial. Ninguna página seria te pide tu contraseña a cambio de un premio. Practicá con papá un juego de detectar mensajes trampa.",
+"BitLocker es una función de Windows Pro que cifra el disco. Cifrar es embrollar los datos con una clave, de forma que si alguien roba la compu, no puede leer lo que hay adentro. Al activarlo, Windows te da una clave de recuperación de cuarenta y ocho números. Si perdés esa clave, no hay forma de entrar. Por eso hoy es solo concepto. Con papá, buscá Administrar BitLocker y mirá si está activo. No lo actives ni lo desactives. Idea: pensá qué datos tuyos serían un problema si alguien los leyera.",
+"Las aplicaciones piden permiso para usar tu cámara, tu micrófono y tu ubicación. Vos decidís cuáles pueden. En Configuración, Privacidad y seguridad, ves cada permiso y qué apps lo tienen. Muchas no lo necesitan, así que podés apagarlo. Windows también muestra un pequeño ícono cuando la cámara o el micrófono están en uso. Si lo ves y no abriste nada, investigá. En Diagnóstico y comentarios elegís cuántos datos de uso envía Windows a Microsoft. Idea: hacé una revisión de permisos una vez al mes, para tener todo bajo control."
+);
+
+// ===== BLOQUE 6 · Nvidia, rendimiento y rescate (días 51 a 60) =====
+DIAS.push(
+ {t:"Drivers Nvidia", e:"🟢",
+  intro:"El driver es el programa que le enseña a Windows a usar tu placa de video. Uno actualizado rinde mejor en juegos nuevos.",
+  atajos:[["Game Ready","Para jugar: se actualiza seguido"],["Studio","Para crear, editar y renderizar: más estable"],["Instalación personalizada > Limpia","Borra lo viejo antes de instalar"],["Administrador de dispositivos","Ver la versión instalada"],["NVIDIA app","Avisa cuando hay un driver nuevo"]],
+  reto:"Anotá la versión de tu driver. Con papá, abrí la NVIDIA app y mirá si hay uno nuevo. No instales nada sin que papá cree un punto de restauración.",
+  tip:"Más nuevo no siempre es mejor. Si un driver trae problemas, se puede volver al anterior.",
+  aviso:AV_PAPA},
+ {t:"La app de NVIDIA", e:"🎮",
+  intro:"Desde la app de NVIDIA ajustás cómo se ve y cómo rinde cada juego.",
+  atajos:[["Alt + Z","Abrir la superposición dentro del juego"],["Gráficos","Ajustes globales y por programa"],["Ajustes por programa","Una configuración para cada juego"],["Controladores","Buscar e instalar drivers"]],
+  reto:"Abrí la NVIDIA app. Entrá en Gráficos. Buscá tu juego favorito en la lista de programas y mirá qué ajustes tiene. Probá abrir la superposición con Alt + Z dentro de un juego.",
+  tip:"Cambiá de a una opción por vez. Así sabés cuál mejoró o empeoró el juego."},
+ {t:"Modo juego y GPU acelerada", e:"🎯",
+  intro:"Windows tiene ajustes especiales para juegos. Algunos mejoran los FPS y otros no, depende de cada compu. Probá y medí.",
+  atajos:[["Win + I > Juegos > Modo juego","Prioriza el juego sobre otros programas"],["Sistema > Pantalla > Gráficos","Configuración de gráficos"],["Programación de GPU acelerada por hardware","Hay que reiniciar para que aplique"],["Win + G","Barra de juegos"]],
+  reto:"Con papá: mirá si el Modo juego está activo. Mirá la opción de GPU acelerada y cómo está hoy. Si cambiás algo, que sea una opción por vez. Anotá los FPS antes y después.",
+  tip:"Si después de un cambio el juego anda peor, volvé a como estaba. Siempre anotá el estado inicial.",
+  aviso:AV_RIESGO},
+ {t:"Temperaturas de la GPU", e:"🌡️",
+  intro:"Si la placa de video se recalienta, baja el rendimiento para protegerse. Ver la temperatura te da pistas.",
+  atajos:[["Ctrl + Shift + Esc","Administrador de tareas"],["Rendimiento > GPU","Uso y temperatura de la placa"],["Alt + Z","Superposición de NVIDIA con datos del juego"],["Menos de unos 80 grados","Zona tranquila"],["Más de 85 grados sostenidos","Avisale a papá"]],
+  reto:"Abrí el juego en modo ventana. Con el Administrador de tareas al costado, mirá la temperatura de la GPU durante 10 minutos. Anotá la máxima.",
+  tip:"El polvo y una caja sin aire son los culpables más comunes. Limpiarla ayuda mucho."},
+ {t:"Mejorar los FPS", e:"🚀",
+  intro:"FPS son los cuadros por segundo. Más FPS significa movimientos más fluidos. Hay ajustes gratis para ganar rendimiento.",
+  atajos:[["Resolución más baja","Más FPS, pero menos nitidez"],["Sombras y efectos en Bajo","Casi no se nota y rinde más"],["DLSS","Mejora FPS en placas RTX compatibles"],["Límite de FPS","Evita picos y calentamiento"],["Cerrar programas de fondo","Libera CPU y memoria"]],
+  reto:"Elegí un juego. Anotá los FPS con la configuración actual. Cambiá solo un ajuste, como las sombras. Medí otra vez. Repetí con otro ajuste y comparalos.",
+  tip:"Un buen límite de FPS, por ejemplo igual al de tu monitor, da juego más parejo y menos calor."},
+ {t:"Plan de energía", e:"🔋",
+  intro:"Windows puede ahorrar energía o dar rendimiento máximo. Elegir bien el modo cambia cómo anda la compu.",
+  atajos:[["Win + I > Sistema > Energía","Modo de energía"],["Mejor rendimiento","Prioriza velocidad sobre ahorro"],["Equilibrado","El término medio"],["powercfg /list","Lista los planes de energía (CMD)"],["Panel de control > Opciones de energía","Planes con más detalle"]],
+  reto:"Mirá en qué modo de energía está tu compu. Poné Mejor rendimiento mientras jugás. Cuando termines, volvé a Equilibrado.",
+  tip:"En una notebook, el modo de máximo rendimiento gasta la batería más rápido."},
+ {t:"Personalizar Windows", e:"🎨",
+  intro:"Tu compu es tuya. Podés cambiar el fondo, los colores, la barra de tareas y los widgets para que se vea como vos querés.",
+  atajos:[["Win + I > Personalización","Todos los ajustes visuales"],["Win + W","Abrir los Widgets"],["Modo oscuro","Descansa la vista de noche"],["Barra de tareas","Cambiar alineación e íconos"],["Anclar a Inicio","Poner tus apps favoritas a mano"]],
+  reto:"Armá tu tema: elegí un fondo, un color de énfasis y el modo oscuro. Alineá la barra de tareas como prefieras. Anclá tus 5 apps favoritas. Sacá una captura del antes y del después.",
+  tip:"Si te arrepentís, siempre podés volver al tema original de Windows."},
+ {t:"Windows Sandbox", e:"🧪",
+  intro:"Sandbox es una compu descartable dentro de tu compu. Probás programas sospechosos y, al cerrarla, todo desaparece.",
+  atajos:[["Activar características de Windows","Buscalo con Win + S"],["Windows Sandbox","Marcar la casilla y reiniciar"],["Windows Pro","Es necesario tener esta edición"],["Virtualización","Tiene que estar activa en la BIOS"]],
+  reto:"Con papá, activá Windows Sandbox y reiniciá. Abrila, probá abrir un programa inofensivo, cerrala y comprobá que todo desapareció. Si no abre, papá revisa la virtualización.",
+  tip:"Sandbox sirve para abrir archivos dudosos sin arriesgar tu compu real.",
+  aviso:AV_PAPA},
+ {t:"Restauración y restablecer", e:"♻️",
+  intro:"Un punto de restauración es una foto de cómo está Windows hoy. Si algo se rompe, volvés a esa foto sin perder tus archivos.",
+  atajos:[["Win + S","Buscar «Crear un punto de restauración»"],["Protección del sistema","Activar para el disco C"],["Crear","Hacer una foto del estado actual"],["Restaurar sistema","Volver a un punto anterior"],["Restablecer este equipo","Reinstala Windows: hoy NO se toca"]],
+  reto:"Con papá, creá un punto de restauración llamado «Antes del examen». Abrí Restaurar sistema y mirá la lista, pero no restaures nada. No apretes Restablecer este equipo.",
+  tip:"Hacé un punto de restauración antes de instalar drivers o cambiar cosas del sistema.",
+  aviso:AV_RIESGO},
+ {t:"EXAMEN FINAL: la compu rota", e:"🏆",
+  intro:"Llegó el día 60. Papá preparó una máquina virtual con problemas escondidos. Tenés 60 minutos para arreglar todo lo que puedas y anotar cómo lo hiciste.",
+  atajos:[["Misión 1: internet por nombre","Pista: días 35 y 42"],["Misión 2: arranque lento","Pista: día 25"],["Misión 3: programa que consume todo","Pista: día 21"],["Misión 4: disco lleno","Pista: día 14"],["Misión 5: extensión engañosa","Pistas: días 13 y 48"],["Misión 6: archivo bloqueado","Pista: día 20"],["Misión 7: dispositivo con error","Pista: día 27"],["Misión 8: Windows Update","Pistas: días 29 y 37"]],
+  reto:"Papá crea una máquina virtual con Hyper-V (Windows Pro) y rompe las 8 cosas. Vos arreglás cada misión, anotás qué hiciste en el Bloc de notas y mostrás el resultado. Bonus: terminá con sfc /scannow y un punto de restauración.",
+  tip:"No importa si no resolvés todo. Importa saber dónde buscar. Eso hace a un experto.",
+  aviso:"🧑‍🏫 Papá arma la máquina virtual en Hyper-V, nunca en la compu real. La máquina virtual se puede borrar y empezar de nuevo."}
+);
+AUDIOS.push(
+"El driver es el programa que le enseña a Windows a usar tu placa de video Nvidia. Hay dos tipos. Game Ready se actualiza seguido y está pensado para juegos nuevos. Studio es más estable y está pensado para crear y editar. Al instalar, elegí instalación personalizada y la opción de instalación limpia, que borra lo viejo. Más nuevo no siempre es mejor. Si un driver trae problemas, se puede volver al anterior. Hoy anotá tu versión y mirá si hay una nueva. No instales nada sin que papá cree antes un punto de restauración.",
+"La app de NVIDIA te deja ajustar cómo se ve y cómo rinde cada juego. En la sección Gráficos hay ajustes globales y ajustes por programa. Eso significa que cada juego puede tener su propia configuración. Además, con Alt y Z abrís una superposición dentro del juego, con datos y opciones. Idea: buscá tu juego favorito en la lista y mirá qué ajustes tiene. Un consejo clave: cambiá una opción por vez. Así sabés cuál mejoró o empeoró el rendimiento. Anotá siempre cómo estaba antes.",
+"Windows tiene ajustes especiales para juegos. El Modo juego le da prioridad al juego sobre otros programas. La programación de GPU acelerada por hardware deja que la placa de video administre su propia memoria. Estos ajustes pueden mejorar los cuadros por segundo, pero depende de cada compu, así que hay que probar y medir. Se encuentran en Configuración, Juegos, y en Sistema, Pantalla, Gráficos. Algunos requieren reiniciar. Es un día de cuidado, hacelo con papá. Anotá los FPS antes y después de cada cambio, y volvé atrás si empeora.",
+"Si la placa de video se recalienta, baja su rendimiento para protegerse. Por eso conviene mirar la temperatura. Abrí el Administrador de tareas, andá a Rendimiento y elegí GPU. Ahí ves el uso y la temperatura. Hasta unos ochenta grados es una zona tranquila. Si pasa de ochenta y cinco grados de forma sostenida, avisale a papá. Los culpables más comunes son el polvo y una caja con poco aire. Idea: jugá diez minutos en modo ventana y anotá la temperatura máxima que alcanza tu placa.",
+"FPS significa cuadros por segundo. Cuantos más hay, más fluido se ve el juego. Hay varias formas de ganar FPS sin gastar plata. Bajar la resolución, bajar sombras y efectos, cerrar programas que no usás, y poner un límite de FPS parecido al de tu monitor. Si tu placa es RTX, existe DLSS, una tecnología que mejora el rendimiento con inteligencia artificial. El método de los técnicos: medir los FPS, cambiar una sola cosa, y volver a medir. Así descubrís qué ajuste vale la pena.",
+"Windows puede ahorrar energía o dar el máximo rendimiento. En Configuración, Sistema, Energía, elegís el modo: mejor eficiencia, equilibrado o mejor rendimiento. Para jugar conviene el de mejor rendimiento. Cuando termines, volvé a equilibrado. En el Panel de control, Opciones de energía, hay planes con más detalle. También podés ver los planes con el comando powercfg barra list. Un cuidado: en una notebook, el modo de máximo rendimiento gasta la batería más rápido.",
+"Tu compu es tuya, y podés dejarla a tu gusto. En Configuración, Personalización, cambiás el fondo, los colores, el modo oscuro y el tema. La barra de tareas se puede alinear a la izquierda o al centro. Con Windows más W abrís los widgets. Podés anclar tus aplicaciones favoritas al menú Inicio para tenerlas a mano. Idea: armá tu propio tema, sacá una captura del antes y del después, y mostráselo a papá. Si te arrepentís, siempre podés volver al tema original de Windows.",
+"Windows Sandbox es una compu descartable dentro de tu compu. Abrís una ventana que parece un Windows nuevo, probás un programa dudoso, y al cerrarla todo desaparece. Sirve para abrir archivos sospechosos sin arriesgar tu compu real. Se activa desde Activar o desactivar las características de Windows, y necesitás Windows Pro. También hace falta tener la virtualización activa en la BIOS. Hoy hacelo con papá. Idea: usala para probar un programa que te pasó un amigo antes de instalarlo de verdad.",
+"Un punto de restauración es una foto de cómo está Windows hoy. Si después algo se rompe, volvés a esa foto sin perder tus archivos. Buscá Crear un punto de restauración en el buscador. Activá la protección del sistema para el disco C, y apretá Crear. Para volver, usás Restaurar sistema. Hay una opción más fuerte, Restablecer este equipo, que reinstala Windows, y hoy no se toca. Es un día de cuidado, hacelo con papá. Regla de oro: antes de instalar drivers o cambiar el sistema, creá un punto de restauración.",
+"Llegó el día sesenta, el examen final. Papá preparó una máquina virtual con ocho problemas escondidos. No es tu compu real, así que no hay riesgo. Tenés sesenta minutos para arreglar todo lo que puedas. Los problemas son: internet que no funciona por nombre, un arranque lento, un programa que consume todo, un disco lleno, una extensión engañosa, un archivo bloqueado, un dispositivo con error y las actualizaciones en pausa. Cada misión tiene una pista con el día donde lo aprendiste. Anotá cómo arreglaste cada cosa. Al sellar el día sesenta, el robot se completa. Mucha suerte, agente."
+);
+
+
+// ===== ESTADO =====
+function cargar(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S = Object.assign({nombre:"",hechos:{},pend:[]},cargar());
+let sel = null;
+
+function pts(){return Object.values(S.hechos).reduce((a,h)=>a+h.pts,0)}
+function racha(){
+  const dias=[...new Set(Object.values(S.hechos).map(h=>h.fecha))].sort();
+  if(!dias.length)return 0;
+  let r=1;
+  for(let i=dias.length-1;i>0;i--){
+    const d=(new Date(dias[i])-new Date(dias[i-1]))/86400000;
+    if(d<=1.5)r++;else break;
+  }
+  return r;
+}
+function rango(){
+  const n=Object.keys(S.hechos).length;
+  let r=RANGOS[0];
+  RANGOS.forEach(x=>{if(n>=x.min)r=x});
+  return r.nombre;
+}
+const RANGOS=[
+  {min:0,nombre:"Novato",e:"🥚"},
+  {min:1,nombre:"Aprendiz",e:"🌱"},
+  {min:10,nombre:"Explorador",e:"🧭"},
+  {min:20,nombre:"Piloto",e:"🚀"},
+  {min:30,nombre:"Técnico",e:"🛠️"},
+  {min:40,nombre:"Experto",e:"⚡"},
+  {min:50,nombre:"Maestro",e:"🏅"},
+  {min:60,nombre:"Maestro de Windows",e:"👑"}
+];
+function verRangos(){
+  const n=Object.keys(S.hechos).length;
+  let actual=0;RANGOS.forEach((x,i)=>{if(n>=x.min)actual=i});
+  let h='<h2>🏆 Todos los rangos</h2>';
+  RANGOS.forEach((x,i)=>{
+    const ok=n>=x.min,cur=(i===actual);
+    h+='<div class="rg'+(ok?' ok':'')+(cur?' cur':'')+'"><span class="rgi">'+(ok?'✅':'🔒')+'</span><span class="rge">'+x.e+'</span><span class="rgn">'+x.nombre+(cur?' (vos estás acá)':'')+'</span><span class="rgm">'+(x.min===0?'Al empezar':x.min+(x.min===1?' sello':' sellos'))+'</span></div>';
+  });
+  const sig=RANGOS[actual+1];
+  h+='<p>'+(sig?('Te faltan <b>'+(sig.min-n)+'</b> sellos para ser <b>'+sig.nombre+'</b>.'):'🎉 Llegaste al rango máximo.')+'</p>';
+  h+='<button class="go" onclick="cerrarRangos()">Cerrar</button>';
+  document.getElementById("rgbox").innerHTML=h;
+  document.getElementById("rgmodal").style.display="grid";
+}
+function cerrarRangos(){document.getElementById("rgmodal").style.display="none"}
+function siguiente(){for(let i=1;i<=60;i++)if(!S.hechos[i])return i;return 61}
+
+// ===== ROBOT: 60 piezas, una por día, en orden mezclado fijo =====
+const ORDEN=(function(){
+  const a=[...Array(60).keys()];let s=11;
+  function r(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  for(let i=59;i>0;i--){const j=Math.floor(r()*(i+1));const x=a[i];a[i]=a[j];a[j]=x}
+  return a;
+})();
+function puzzle(){
+  const sig=siguiente();let h="",n=0;
+  for(let d=1;d<=60;d++){
+    if(S.hechos[d]){n++;continue}
+    const idx=ORDEN[d-1],x=(idx%10)*60,y=Math.floor(idx/10)*60,cur=(d===sig);
+    h+='<g id="t'+d+'"><rect x="'+x+'" y="'+y+'" width="60" height="60" fill="#171b3d" stroke="'+(cur?'#4cc9f0':'#2c3162')+'" stroke-width="'+(cur?3:1)+'"/>'
+      +'<text x="'+(x+30)+'" y="'+(y+38)+'" text-anchor="middle" font-size="20" font-weight="700" fill="'+(cur?'#4cc9f0':'#4a52a0')+'">'+d+'</text></g>';
+  }
+  document.getElementById("tapas").innerHTML=h;
+  document.getElementById("pz").setAttribute("class",n>=60?"completo":"");
+  document.getElementById("pzinfo").textContent=n>=60?"🎉 ¡Robot completo! Misión cumplida.":"Piezas reveladas: "+n+" de 60. Falta el día "+Math.min(sig,60)+".";
+}
+function revelar(d){const t=document.getElementById("t"+d);if(t){t.style.transition="opacity .9s";t.style.opacity="0"}}
+function render(){
+  const hechos=Object.keys(S.hechos).length;
+  document.getElementById("nSellos").textContent=hechos;
+  document.getElementById("nPts").textContent=pts();
+  document.getElementById("nRacha").textContent=racha();
+  document.getElementById("rango").textContent="Rango: "+rango();
+  document.getElementById("barra").style.width=(hechos/60*100)+"%";
+  document.getElementById("hello").textContent=S.nombre?("Agente "+S.nombre+" · 60 días · 60 trucos"):"60 días · 60 trucos · 1 compu dominada";
+  const sig=siguiente();
+  if(bl===null)bl=Math.ceil(Math.min(sig,60)/10);
+  let tb="";
+  for(let b=1;b<=6;b++){
+    const ini0=(b-1)*10+1,lock=ini0>sig;
+    let ok=true;for(let d=ini0;d<ini0+10;d++)if(!S.hechos[d])ok=false;
+    tb+='<button class="tab'+(b===bl?' on':'')+(lock?' lock':'')+'" onclick="irBloque('+b+')" title="'+BLOQUES[b-1]+'">'+(lock?'🔒':(ok?'✅':'▶'))+' '+b+'</button>';
+  }
+  document.getElementById("bloques").innerHTML=tb;
+  document.getElementById("tagBloque").textContent="Bloque "+bl+" · "+BLOQUES[bl-1];
+  const g=document.getElementById("grid");g.innerHTML="";
+  const ini=(bl-1)*10;
+  for(let i=ini;i<ini+10;i++){
+    const d=DIAS[i],n=i+1,done=!!S.hechos[n];
+    const b=document.createElement("div");
+    b.className="sello"+(done?" done":"")+((!done&&n>sig)?" lock":"")+(n===sig?" cur":"");
+    b.textContent=done?d.e:n;
+    b.title="Día "+n+": "+d.t;
+    b.onclick=()=>{ if(!done&&n>sig){aviso("Primero completá el día "+sig);return} abrir(n) };
+    g.appendChild(b);
+  }
+  puzzle();
+  if(!sel||Math.ceil(sel/10)!==bl)sel=(sig>ini&&sig<=ini+10)?sig:ini+1;
+  abrir(sel);
+}
+function irBloque(b){
+  const sig=siguiente();
+  if((b-1)*10+1>sig){aviso("Primero terminá el bloque "+(b-1));return}
+  bl=b;sel=null;render();
+}
+function abrir(n){
+  parar();
+  sel=n;const d=DIAS[n-1],done=S.hechos[n];
+  let h='<div class="card"><div class="tag">Día '+n+' de 60'+(n%10===0&&n<60?' · ⭐ Mini-jefe: +150 puntos':'')+(n===60?' · 🏆 Examen final: +500 puntos':'')+'</div><h2>'+d.e+' '+d.t+'</h2><p>'+d.intro+'</p><p><button class="go" id="baudio" onclick="escuchar('+n+')">🔊 Escuchar la explicación</button></p><table>';
+  d.atajos.forEach(a=>{h+='<tr><td>'+a[0].split(" + ").map(k=>"<kbd>"+k+"</kbd>").join(" + ")+'</td><td>'+a[1]+'</td></tr>'});
+  h+='</table>'+(d.aviso?'<div class="aviso">'+d.aviso+'</div>':'')+'<div class="reto"><b>🎯 Tu reto ('+(n===60?'60 minutos':'5 minutos')+'):</b><br>'+d.reto+'</div><div class="tip">💡 '+d.tip+'</div>';
+  if(done){
+    h+='<p>✅ Completado el '+done.fecha+' · +'+done.pts+' puntos</p>';
+  }else{
+    h+='<label class="check"><input type="checkbox" id="ck" onchange="document.getElementById(\'bhecho\').disabled=!this.checked"> Hice el reto con mis propias manos</label>';
+    h+='<p><button class="go" id="bhecho" disabled onclick="completar('+n+')">Sellar el día '+n+'</button></p>';
+  }
+  h+='</div>';
+  document.getElementById("detalle").innerHTML=h;
+}
+function hoy(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function completar(n){
+  if(S.hechos[n])return;
+  let p=100;
+  if(n%10===0)p+=150;
+  if(n===60)p+=350;
+  const r=racha();if(r>=2)p+=Math.min(r,5)*10;
+  S.hechos[n]={fecha:hoy(),pts:p};
+  S.pend.push({jugador:S.nombre,dia:n,tema:DIAS[n-1].t,puntos:p,total:pts(),fecha:new Date().toISOString()});
+  guardar();
+  sello(p);
+  revelar(n);
+  if(Object.keys(S.hechos).length>=60)aviso("🎉 ¡Completaste los 60 días! El robot está completo.");
+  sync();
+  if(n%10===0&&n<60)aviso("🔓 ¡Bloque "+(n/10+1)+" desbloqueado!");
+  setTimeout(()=>{sel=Math.min(siguiente(),60);bl=Math.ceil(sel/10);render()},1300);
+}
+function sello(p){
+  const s=document.getElementById("stamp");s.style.display="grid";
+  const f=document.getElementById("ptsfx");f.textContent="+"+p;f.style.display="block";
+  setTimeout(()=>{s.style.display="none";f.style.display="none"},1500);
+}
+function aviso(t){const m=document.getElementById("msg");m.textContent=t;m.style.display="block";setTimeout(()=>m.style.display="none",2200)}
+async function sync(){
+  if(!SYNC_URL||!S.pend.length)return;
+  const rest=[];
+  for(const ev of S.pend){
+    try{
+      await fetch(SYNC_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(ev)});
+    }catch(e){rest.push(ev)}
+  }
+  S.pend=rest;guardar();
+}
+function empezar(){
+  const v=document.getElementById("nombre").value.trim();
+  if(!v)return;
+  S.nombre=v;guardar();
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("app").style.display="block";
+  render();
+}
+window.addEventListener("online",sync);
+if(!S.nombre){document.getElementById("welcome").style.display="block"}
+else{document.getElementById("app").style.display="block";render();sync()}
+</script>
+</body>
+</html>
