@@ -163,12 +163,14 @@ dialog::backdrop{background:#050716d9}
   #papel .diploma{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
   #papel .pz{max-width:460px}
 }
+.version{color:#aab0dc;font-size:.82rem;margin-top:2px}
 </style>
 </head>
 <body>
 <header class="ancho">
   <div class="cab">
     <div><h1>🛂 Pasaporte Windows</h1><div class="sub" id="hello"></div></div>
+    <div class="version" id="version"></div>
     <div class="stats" id="stats"></div>
   </div>
   <div class="bar" id="barra" role="progressbar" aria-label="Avance del curso" aria-valuemin="0" aria-valuemax="30"><i></i></div>
@@ -249,6 +251,7 @@ const DIAS = [
 const EXTRAS = {"mensajes":[{"texto":"¡Felicitaciones! Sos el visitante un millón. Ganaste un teléfono. Te quedan 2 minutos para reclamarlo.","trampa":true,"pista":"Premio que no buscaste y reloj en contra. Quieren que hagas clic sin pensar."},{"texto":"Hola, familias. Mañana hay que llevar cartulina y tijera para Plástica. Cualquier duda, la charlamos en clase.","trampa":false,"pista":"No apura, no pide datos y no trae enlaces ni archivos. Es un aviso normal."},{"texto":"Tu cuenta se cierra HOY. Respondé este mensaje con tu usuario y tu contraseña para salvarla.","trampa":true,"pista":"Pide la contraseña y mete miedo. Nadie serio te pide la clave por mensaje."},{"texto":"Soy un amigo tuyo, cambié de número. Mirá esta foto tuya, qué risa: foto-graciosa.jpg.exe","trampa":true,"pista":"No dice quién es, y el archivo termina en .exe. Es un programa, no una foto."},{"texto":"Biblioteca del barrio: el libro que pediste ya está disponible. Podés pasar a buscarlo durante la semana.","trampa":false,"pista":"Habla de algo que vos pediste. Da tiempo y no pide datos ni clics."},{"texto":"Monedas infinitas gratis para tu juego favorito. Desactivá el antivirus e instalá este programa.","trampa":true,"pista":"Promete algo imposible y pide apagar la protección. Esa es la peor señal."}],"retaPapa":[{"q":"Te llega un mensaje: «Hola, soy tu hijo, cambié de número. Necesito plata urgente». ¿Qué hacés?","ops":["Llamás al número de siempre","Preguntás para qué es y transferís","Contestás pidiendo una foto"],"ok":0,"porque":"Se confirma por otro camino que ya conocés. Una foto se puede robar o inventar."},{"q":"Aparece un cartel en una página: «Tu PC tiene 5 virus, llamá ya». ¿Qué es?","ops":["Un aviso de Windows","Un error de internet que se arregla llamando","Una publicidad trampa"],"ok":2,"porque":"Una página web no revisa tu compu así. Se cierra la pestaña y no se llama."},{"q":"Una dirección empieza con https y muestra un candado. ¿Qué te asegura?","ops":["Que el sitio es honesto","Que la conexión va cifrada","Que nadie copió la página de otra empresa"],"ok":1,"porque":"El candado protege el viaje de los datos. Una página trampa también puede tenerlo."}],"clave27":{"texto":"El robot del pasaporte se despertó con un ruido raro. Eran las tres de la mañana y la compu estaba en silencio. Encendió el radar y miró para los cuatro costados. No había nadie. Solo una luciérnaga que daba vueltas sobre el teclado. El robot la siguió hasta un papelito que decía PRONTO y nada más. Lo guardó en su cajón, entre una carpeta de Lengua y un caramelo viejo.\n\nQuiso volver a dormir, pero no pudo. Un robot con curiosidad no tiene botón de apagado. Bajó por la escalera de carpetas, nivel por nivel. Cada vez que se perdía, miraba la ruta. En el piso de abajo encontró un paraguas abierto, aunque ahí nunca llueve. En la tela alguien había escrito ENTREGÁS con marcador verde. La letra era prolija. Demasiado prolija para ser suya.\n\nEl robot sacó una captura, por las dudas. Un buen detective guarda las pruebas antes de tocarlas. Después revisó la Papelera. Había tres copias de un dibujo y una cucharita de metal. En el mango tenía grabada la palabra TODO con letras chiquitas. La restauró enseguida. Volvió a la cocina, que era su ubicación original.\n\nYa tenía tres pistas y ningún sospechoso. Pensó en pedir ayuda. Escribió qué quería, qué había pasado y qué había probado. Mientras escribía, se dio cuenta de algo. Las palabras tenían un orden. Era el mismo orden en que las había encontrado. Faltaba la última.\n\nLa buscó en el escritorio, en las descargas y detrás del fondo de pantalla. Nada. Entonces escuchó un trombón. Sonaba desafinado, como si lo tocara una impresora con hambre. Corrió hasta el final del pasillo. Sobre el instrumento brillaba la palabra SOLO con luces de colores.\n\nEl robot juntó las cuatro pistas y las leyó en voz alta. Entonces entendió el mensaje y sonrió con todas sus piezas. No era una amenaza. Era una promesa, y no era para él. Era para alguien que estaba leyendo esta historia en ese mismo momento.","palabras":["PRONTO","ENTREGÁS","TODO","SOLO"],"consigna":"Hay cuatro palabras en MAYÚSCULAS escondidas en la historia. Usá Ctrl + F y buscá estas pistas, en orden: luciérnaga, paraguas, cucharita, trombón. Cerca de cada una está la palabra. Escribí las cuatro y leé el mensaje."},"lecturas":["Volviste. Tu avance está tal como lo dejaste.","Aproveché para ordenar mis tornillos. ¿Seguimos?","Radar encendido: agente detectado frente a la pantalla.","Todo en su lugar. Elegí el día y arrancamos.","Te guardé el lugar. La silla ya estaba ahí.","Si querés entrar en calor, repasá el último día.","Qué bueno verte. Mis piezas nuevas te estaban esperando."]};
 const BLOQUES = ["Modo turbo","Todo en su lugar","Detective de internet","Del texto al PDF","Entregá sin sustos","Lo hago solo"];
 const TOTAL = 30;
+const COMPILADA = "30/12/2026 08:51"; // la pone armar.js, hora de Buenos Aires
 const VISTA = false; // true solo en la vista previa que genera armar.js
 const PRUEBA = ["a la primera","con pista","con ayuda"];
 const COMO = {facil:"Fácil",justo:"Justo",dificil:"Difícil"};
@@ -836,6 +839,13 @@ window.addEventListener("storage",e=>{
 });
 window.addEventListener("online",sync);
 function empezar(){$("welcome").hidden=true;$("app").hidden=false;render();sync()}
+// GitHub Pages informa la fecha de la última subida; el navegador la da en document.lastModified.
+function pintarVersion(){
+  const d=new Date(document.lastModified),web=/^https?:$/.test(location.protocol)&&!isNaN(d)&&Date.now()-d>5000;
+  const f=web?d.toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).replace(",",""):"";
+  $("version").textContent="Versión del "+COMPILADA.split(" ")[0]+" · Compilada: "+COMPILADA+(f?" · Subida: "+f:"");
+}
+pintarVersion();
 pintarCabecera();
 if(S.nombre)empezar();else $("welcome").hidden=false;
 </script>
