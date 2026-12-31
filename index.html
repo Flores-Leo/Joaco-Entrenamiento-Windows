@@ -226,6 +226,9 @@ dialog::backdrop{background:#050716d9}
 .btn.chico{padding:8px 14px;font-size:1rem}
 .btn[aria-expanded=true]{border-color:var(--isla);background:#3d4490}
 #tarjeta.t-intro{font-size:1.03rem}#tarjeta.t-intro>*+*{margin-top:11px}
+.leer{padding:10px 14px;line-height:1.45}
+.leer p{line-height:inherit}
+.leer p+p{margin-top:5px}
 .portada{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 @media(max-height:700px){#tarjeta{padding:10px 4px 6px}#tarjeta>*+*{margin-top:10px}#tarjeta .caja{padding:11px 14px}#tarjeta>section.caja:first-child{padding:0}#tarjeta>section.caja>*+*{margin-top:7px}#tarjeta .ops{gap:6px}#tarjeta .ops .btn{padding:7px 14px;min-height:42px}#tarjeta .check{padding:4px 0}}
 .sobre{background:#eef0ff;color:#14183a;border-radius:14px;padding:18px 20px;border-left:10px solid var(--isla)}
@@ -369,7 +372,7 @@ const DIAS = [
 const EXTRAS = {"mensajes":[{"texto":"¡Felicitaciones! Sos el visitante un millón. Ganaste un teléfono. Te quedan 2 minutos para reclamarlo.","trampa":true,"pista":"Premio que no buscaste y reloj en contra. Quieren que hagas clic sin pensar."},{"texto":"Hola, familias. Mañana hay que llevar cartulina y tijera para Plástica. Cualquier duda, la charlamos en clase.","trampa":false,"pista":"No apura, no pide datos y no trae enlaces ni archivos. Es un aviso normal."},{"texto":"Tu cuenta se cierra HOY. Respondé este mensaje con tu usuario y tu contraseña para salvarla.","trampa":true,"pista":"Pide la contraseña y mete miedo. Nadie serio te pide la clave por mensaje."},{"texto":"Soy un amigo tuyo, cambié de número. Mirá esta foto tuya, qué risa: foto-graciosa.jpg.exe","trampa":true,"pista":"No dice quién es, y el archivo termina en .exe. Es un programa, no una foto."},{"texto":"Biblioteca del barrio: el libro que pediste ya está disponible. Podés pasar a buscarlo durante la semana.","trampa":false,"pista":"Habla de algo que vos pediste. Da tiempo y no pide datos ni clics."},{"texto":"Monedas infinitas gratis para tu juego favorito. Desactivá el antivirus e instalá este programa.","trampa":true,"pista":"Promete algo imposible y pide apagar la protección. Esa es la peor señal."}],"retaPapa":[{"q":"Te llega un mensaje: «Hola, soy tu hijo, cambié de número. Necesito plata urgente». ¿Qué hacés?","ops":["Llamás al número de siempre","Preguntás para qué es y transferís","Contestás pidiendo una foto"],"ok":0,"porque":"Se confirma por otro camino que ya conocés. Una foto se puede robar o inventar."},{"q":"Aparece un cartel en una página: «Tu PC tiene 5 virus, llamá ya». ¿Qué es?","ops":["Un aviso de Windows","Un error de internet que se arregla llamando","Una publicidad trampa"],"ok":2,"porque":"Una página web no revisa tu compu así. Se cierra la pestaña y no se llama."},{"q":"Una dirección empieza con https y muestra un candado. ¿Qué te asegura?","ops":["Que el sitio es honesto","Que la conexión va cifrada","Que nadie copió la página de otra empresa"],"ok":1,"porque":"El candado protege el viaje de los datos. Una página trampa también puede tenerlo."}],"clave27":{"texto":"El robot del pasaporte se despertó con un ruido raro. Eran las tres de la mañana y la compu estaba en silencio. Encendió el radar y miró para los cuatro costados. No había nadie. Solo una luciérnaga que daba vueltas sobre el teclado. El robot la siguió hasta un papelito que decía PRONTO y nada más. Lo guardó en su cajón, entre una carpeta de Lengua y un caramelo viejo.\n\nQuiso volver a dormir, pero no pudo. Un robot con curiosidad no tiene botón de apagado. Bajó por la escalera de carpetas, nivel por nivel. Cada vez que se perdía, miraba la ruta. En el piso de abajo encontró un paraguas abierto, aunque ahí nunca llueve. En la tela alguien había escrito ENTREGÁS con marcador verde. La letra era prolija. Demasiado prolija para ser suya.\n\nEl robot sacó una captura, por las dudas. Un buen detective guarda las pruebas antes de tocarlas. Después revisó la Papelera. Había tres copias de un dibujo y una cucharita de metal. En el mango tenía grabada la palabra TODO con letras chiquitas. La restauró enseguida. Volvió a la cocina, que era su ubicación original.\n\nYa tenía tres pistas y ningún sospechoso. Pensó en pedir ayuda. Escribió qué quería, qué había pasado y qué había probado. Mientras escribía, se dio cuenta de algo. Las palabras tenían un orden. Era el mismo orden en que las había encontrado. Faltaba la última.\n\nLa buscó en el escritorio, en las descargas y detrás del fondo de pantalla. Nada. Entonces escuchó un trombón. Sonaba desafinado, como si lo tocara una impresora con hambre. Corrió hasta el final del pasillo. Sobre el instrumento brillaba la palabra SOLO con luces de colores.\n\nEl robot juntó las cuatro pistas y las leyó en voz alta. Entonces entendió el mensaje y sonrió con todas sus piezas. No era una amenaza. Era una promesa, y no era para él. Era para alguien que estaba leyendo esta historia en ese mismo momento.","palabras":["PRONTO","ENTREGÁS","TODO","SOLO"],"consigna":"Hay cuatro palabras en MAYÚSCULAS escondidas en la historia. Usá Ctrl + F y buscá estas pistas, en orden: luciérnaga, paraguas, cucharita, trombón. Cerca de cada una está la palabra. Escribí las cuatro y leé el mensaje."},"lecturas":["Volviste. Tu avance está tal como lo dejaste.","Aproveché para ordenar mis tornillos. ¿Seguimos?","Radar encendido: agente detectado frente a la pantalla.","Todo en su lugar. Elegí el día y arrancamos.","Te guardé el lugar. La silla ya estaba ahí.","Si querés entrar en calor, repasá el último día.","Qué bueno verte. Mis piezas nuevas te estaban esperando."]};
 const BLOQUES = ["Modo turbo","Todo en su lugar","Detective de internet","Del texto al PDF","Entregá sin sustos","Lo hago solo"];
 const TOTAL = 30;
-const COMPILADA = "30/12/2026 15:45"; // la pone armar.js, hora de Buenos Aires
+const COMPILADA = "30/12/2026 21:10"; // la pone armar.js, hora de Buenos Aires
 const VISTA = false; // true solo en la vista previa que genera armar.js
 const PRUEBA = ["a la primera","con pista","con ayuda"];
 const COMO = {facil:"Fácil",justo:"Justo",dificil:"Difícil"};
@@ -536,7 +539,7 @@ function elegirVoz(){
   voz=v.find(x=>/es-AR/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;
 }
 if(HAY_VOZ){speechSynthesis.onvoiceschanged=elegirVoz;elegirVoz()}
-function setBtn(on){const b=$("baudio");if(b)b.textContent=on?"⏹ Parar":"🔊 Escuchar la explicación"}
+function setBtn(on){const b=$("baudio");if(b)b.textContent=on?"⏹ Parar":"🔊 Escuchar"}
 function parar(){leyendo=null;if(HAY_VOZ)speechSynthesis.cancel();setBtn(false)}
 function escuchar(n){
   if(!HAY_VOZ){aviso("Este navegador no puede leer en voz alta. Usá Edge.");return}
@@ -1020,7 +1023,7 @@ function pintarJunto(){
   const foco=$("dia").contains(document.activeElement)?document.activeElement.id:"";
   const {pro,directo,conPapa}=ajuste(n);
   let h=hRepaso(n,d,p,done);
-  h+='<div><div class="tag">Día '+n+' de 30 · '+esc(d.frente)+' · '+d.min+' minutos</div><h2 id="dt" tabindex="-1">'+d.e+' '+esc(d.t)+'</h2><p style="margin-top:8px">'+txt(d.intro)+'</p></div><p><button class="btn" id="baudio" data-a="audio">🔊 Escuchar la explicación</button></p>';
+  h+='<div><div class="tag">Día '+n+' de 30 · '+esc(d.frente)+' · '+d.min+' minutos</div><h2 id="dt" tabindex="-1">'+d.e+' '+esc(d.t)+'</h2><div style="margin-top:8px">'+hIntro(d)+'</div></div>'+BOTONES();
   if(d.papa)h+='<p class="caja papa">👨‍👦 '+txt(d.papa)+'</p>';
   if(conPapa&&!d.papa)h+='<p class="caja papa">👨‍👦 Los últimos dos costaron. Probalo con papá.</p>';
   if(pro)h+=hExtra(d,p,done,true);
@@ -1082,6 +1085,14 @@ function hAyuda(d){
   if(ayuda==="reto")h+='<p>'+txt(d.reto)+'</p>';
   return h+'</div>';
 }
+// La explicación completa se escucha o se lee. Queda como la eligió la última vez.
+const BOTONES = () => '<div class="fila"><button class="btn" id="baudio" data-a="audio">🔊 Escuchar</button><button class="btn" id="bleer" data-a="leer" aria-expanded="'+!!S.leer+'" aria-controls="expli">'+(S.leer?"📕 Leer menos":"📖 Leer todo")+'</button></div>';
+function hIntro(d){
+  if(!S.leer)return '<div id="expli"><p>'+txt(d.intro)+'</p></div>';
+  const f=d.audio.match(/[^.!?]+[.!?]+/g)||[d.audio];let h="";
+  for(let i=0;i<f.length;i+=3)h+='<p>'+esc(f.slice(i,i+3).join("").trim())+'</p>';
+  return '<div id="expli" class="caja leer">'+h+'</div>';
+}
 const titular = h => h.replace("<h3>",'<h2 id="dt" tabindex="-1">').replace("</h3>","</h2>");
 function pintarTarjeta(){
   const n=sel,d=DIAS[n-1],p=prog(n),a=ajuste(n),l=tarjetas(n),k=lugar(n),i=l.indexOf(k),num1=+k.replace(/\D/g,"")+1;
@@ -1091,9 +1102,10 @@ function pintarTarjeta(){
   if(k==="repaso"){t="Repaso";h=titular(hRepaso(n,d,p));if(p.repaso===undefined)listo="Saltear"}
   else if(k==="intro"){
     t="Presentación";
-    h='<div class="portada"><div><div class="tag">Día '+n+' de 30 · '+esc(d.frente)+' · '+d.min+' minutos</div><h2 id="dt" tabindex="-1">'+d.e+' '+esc(d.t)+'</h2></div><button class="btn" id="baudio" data-a="audio">🔊 Escuchar la explicación</button></div><p>'+txt(d.intro)+'</p>'
-      +(d.papa?'<p class="caja papa">👨‍👦 '+txt(d.papa)+'</p>':a.conPapa?'<p class="caja papa">👨‍👦 Los últimos dos costaron. Probalo con papá.</p>':"")
-      +'<section class="caja reto"><h3>🎯 Tu misión</h3><p>'+txt(d.reto)+'</p></section>'+verPasos;
+    h='<div class="portada"><div><div class="tag">Día '+n+' de 30 · '+esc(d.frente)+' · '+d.min+' minutos</div><h2 id="dt" tabindex="-1">'+d.e+' '+esc(d.t)+'</h2></div>'+BOTONES()+'</div>';
+    // Al leer, el aviso va primero y la misión queda en el botón de cada paso: así entra sin bajar.
+    const conP=(d.papa?'<p class="caja papa">👨‍👦 '+txt(d.papa)+'</p>':a.conPapa?'<p class="caja papa">👨‍👦 Los últimos dos costaron. Probalo con papá.</p>':""),mis='<section class="caja reto"><h3>🎯 Tu misión</h3><p>'+txt(d.reto)+'</p></section>';
+    h+=S.leer?conP+hIntro(d)+(a.directo?mis:"")+verPasos:hIntro(d)+conP+mis+verPasos;
   }else if(cl==="paso"){
     t="Paso "+num1+" de "+d.pasos.length;
     h='<h2 id="dt" class="sr" tabindex="-1">'+t+'</h2><div class="elpaso"><span class="num" aria-hidden="true">'+num1+'</span><p id="tpaso">'+txt(d.pasos[num1-1])+'</p></div>'+hAyuda(d)+'<p class="nota">Los nombres de los menús pueden cambiar según tu versión de Windows 11.</p>';
@@ -1111,6 +1123,7 @@ function pintarTarjeta(){
     +'<div id="tarjeta" class="t-'+cl+(ultima!==n+k?" entra":"")+'">'+h+'</div>'
     +'<div class="nav"><button class="btn" id="atras" data-a="atras"'+(i?"":" disabled")+'>← Atrás</button><span id="falta" class="nota">'+(k==="cierre"?(falta.length?"Falta "+falta.join(" y ")+".":"Vas a sumar "+suma(puntosDe(n,p))+" puntos."):no)+'</span>'
     +(k==="cierre"?'<button class="btn go" id="sellar" data-a="sellar" aria-describedby="falta"'+(falta.length?" disabled":"")+'>Sellar el día '+n+'</button>':'<button class="btn'+(listo==="Listo"?" go":"")+'" id="listo" data-a="listo" aria-describedby="falta"'+(no?" disabled":"")+'>'+listo+' →</button>')+'</div>';
+  if(HAY_VOZ&&speechSynthesis.speaking)setBtn(true);
   if(ultima===n+k)$("tarjeta").scrollTop=viejoTope;
   ultima=n+k;
   if(conFoco&&$(conFoco)&&!$(conFoco).disabled)$(conFoco).focus({preventScroll:true});
@@ -1237,6 +1250,7 @@ const A={
   },
   abrir(v){abrir(+v)},
   audio(){escuchar(sel)},
+  leer(){S.leer=!S.leer;guardar();pintarDia();foco("bleer")},
   zona(v){accion(+v)},
   rep(v){const p=prog(sel);if(p.repaso!==undefined||S.hechos[sel])return;p.repaso=+v;anotar(sel,lugar(sel));sonar(p.repaso===DIAS[sel-1].repaso.ok?"acierto":"pista");pintarDia();foco("fr")},
   pru(v){responder(+v)},
